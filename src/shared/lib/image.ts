@@ -98,6 +98,38 @@ export const loadImageFile = async (file: File): Promise<LoadedImage> => {
         throw new ImageLoadError('too-large')
     }
 
+    if (format === 'svgz') {
+        const { decompressSvgz } = await import('@shared/lib/decode-svgz')
+        const svg = await decompressSvgz(file)
+        const image = await decodeWithImageElementOrNull(svg)
+
+        if (!image) {
+            throw new ImageLoadError('svgz-failed')
+        }
+
+        return createLoadedImageFromElement(image, file.name)
+    }
+
+    if (format === 'tga') {
+        const { decodeTga } = await import('@shared/lib/decode-tga')
+        return createLoadedImageFromRgba(await decodeTga(file), file.name)
+    }
+
+    if (format === 'pnm') {
+        const { decodePnm } = await import('@shared/lib/decode-pnm')
+        return createLoadedImageFromRgba(await decodePnm(file), file.name)
+    }
+
+    if (format === 'qoi') {
+        const { decodeQoi } = await import('@shared/lib/decode-qoi')
+        return createLoadedImageFromRgba(await decodeQoi(file), file.name)
+    }
+
+    if (format === 'hdr') {
+        const { decodeHdr } = await import('@shared/lib/decode-hdr')
+        return createLoadedImageFromRgba(await decodeHdr(file), file.name)
+    }
+
     const nativeImage = await decodeWithImageElementOrNull(file)
 
     if (nativeImage) {
@@ -118,6 +150,18 @@ export const loadImageFile = async (file: File): Promise<LoadedImage> => {
     if (format === 'tiff') {
         const decoded = await decodeTiff(file)
         return createLoadedImageFromRgba(decoded, file.name)
+    }
+
+    if (format === 'svg') {
+        throw new ImageLoadError('svg-failed')
+    }
+
+    if (format === 'jxl') {
+        throw new ImageLoadError('jxl-failed')
+    }
+
+    if (format === 'jp2') {
+        throw new ImageLoadError('jp2-failed')
     }
 
     throw new ImageLoadError('unreadable')

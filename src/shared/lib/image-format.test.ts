@@ -29,13 +29,27 @@ describe('detectImageFormat', () => {
         expect(detectImageFormat(file('photo', 'image/png'))).toBe('png')
     })
 
-    test('SVG는 MIME 또는 확장자 중 하나만 맞아도 거부한다', () => {
+    test('SVG와 SVGZ를 구분한다', () => {
         expect(detectImageFormat(file('drawing.svg', 'image/png'))).toBe('svg')
         expect(detectImageFormat(file('drawing.png', 'image/svg+xml'))).toBe('svg')
+        expect(detectImageFormat(file('drawing.svgz', 'image/svg+xml'))).toBe('svgz')
+        expect(detectImageFormat(file('drawing.svgz', 'application/gzip'))).toBe('svgz')
+    })
+
+    test('확장자 별칭을 같은 형식으로 묶는다', () => {
+        expect(detectImageFormat(file('photo.jfif', ''))).toBe('jpeg')
+        expect(detectImageFormat(file('photo.apng', ''))).toBe('png')
+        expect(detectImageFormat(file('photo.cur', ''))).toBe('ico')
+        expect(detectImageFormat(file('photo.tga', 'image/x-tga'))).toBe('tga')
+        expect(detectImageFormat(file('photo.ppm', ''))).toBe('pnm')
+        expect(detectImageFormat(file('photo.pam', ''))).toBe('pnm')
+        expect(detectImageFormat(file('photo.qoi', 'image/qoi'))).toBe('qoi')
+        expect(detectImageFormat(file('photo.hdr', 'image/vnd.radiance'))).toBe('hdr')
+        expect(detectImageFormat(file('photo.jxl', 'image/jxl'))).toBe('jxl')
+        expect(detectImageFormat(file('photo.jp2', 'image/jp2'))).toBe('jp2')
     })
 
     test('알 수 없는 이미지 MIME은 native 시도 대상으로 둔다', () => {
-        expect(detectImageFormat(file('photo.jxl', 'image/jxl'))).toBe('other')
         expect(detectImageFormat(file('photo.unknown', 'image/x-unknown'))).toBe('other')
     })
 
@@ -46,20 +60,41 @@ describe('detectImageFormat', () => {
 })
 
 describe('isSupportedImageFormat', () => {
-    test('SVG와 unknown만 제외한다', () => {
-        const supported: ImageFormat[] = ['jpeg', 'png', 'webp', 'avif', 'heic', 'tiff', 'gif', 'bmp', 'ico', 'other']
+    test('unknown만 제외한다', () => {
+        const supported: ImageFormat[] = [
+            'jpeg',
+            'png',
+            'webp',
+            'avif',
+            'heic',
+            'tiff',
+            'gif',
+            'bmp',
+            'ico',
+            'svg',
+            'svgz',
+            'jxl',
+            'jp2',
+            'tga',
+            'pnm',
+            'qoi',
+            'hdr',
+            'other',
+        ]
 
         for (const format of supported) {
             expect(isSupportedImageFormat(format)).toBe(true)
         }
 
-        expect(isSupportedImageFormat('svg')).toBe(false)
         expect(isSupportedImageFormat('unknown')).toBe(false)
     })
 
-    test('파일 선택 accept에 HEIC와 TIFF 확장자가 포함된다', () => {
-        expect(IMAGE_FILE_ACCEPT).toContain('.heic')
-        expect(IMAGE_FILE_ACCEPT).toContain('.tiff')
+    test('파일 선택 accept에 주요 확장자가 포함된다', () => {
+        for (const extension of ['.heic', '.tiff', '.svg', '.tga', '.ppm', '.qoi', '.hdr', '.jxl', '.jp2']) {
+            expect(IMAGE_FILE_ACCEPT).toContain(extension)
+        }
+
+        expect(IMAGE_FILE_ACCEPT).toContain('.pam')
         expect(IMAGE_FILE_ACCEPT).toContain('image/*')
     })
 })

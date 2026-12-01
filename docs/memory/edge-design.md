@@ -59,8 +59,10 @@
 
 ### 후속 정리
 
-- 에디터 타이틀 블록은 `lg` 이상에서 top bar 절대 중앙에 놓고 Reset/Scan은 오른쪽에 둔다. 모바일은 좌측 정렬을 유지한다.
-- 1600px 이상에서 `.wide-flush-left` 규칙으로 header·hero·editor top bar·file meta·hint·footer의 좌측 패딩을 0으로 만든다. max-width 프레임이 중앙에 놓일 때 콘텐츠가 프레임 왼쪽에 붙는다.
-- 히어로의 01/02/03 feature는 설명 아래의 border 없는 3열 행으로 두고, 드롭존의 포맷·용량 안내는 CTA 아래로 옮긴다. 하단 footer 바를 만들지 않는다.
-- 사이트 footer는 로컬 처리 문구만 남긴다. 참조 구현 링크는 README로 옮긴다.
-- 워드마크는 홈 버튼이다. 사진이 로드된 상태에서 누르면 Radix Dialog 기반 `ConfirmDialog`가 1px border, 2px radius, 그림자 없는 스타일로 뜬다. 확인 시 진행 중 로드·스캔을 무효화하고 홈으로 돌아간다.
+- 에디터 타이틀 블록은 `lg:grid-cols-[1fr_auto_1fr]` 3열 그리드의 중앙 열에 두고 Reset/Scan은 오른쪽에 둔다. 모바일은 좌측 정렬을 유지한다.
+- 와이드 화면 flush는 header와 footer에만 `wide-flush-left`/`wide-flush-right`로 적용한다. 히어로·에디터 파일 메타·힌트는 프레임 안쪽 패딩을 유지한다.
+- 히어로의 01/02/03 feature는 왼쪽 열 하단에 두고 상단 1px 선과 세로 구분선을 유지한다. 드롭존의 포맷·용량 안내는 CTA 아래에 둔다.
+- 사이트 footer는 제거했다. 로컬 처리 문구는 저장 패널과 SEO 콘텐츠에 남기고, 로케일 대체 링크는 head hreflang과 sitemap이 담당한다.
+- 워드마크는 홈 링크다. 사진이 로드된 상태에서 누르면 Radix Dialog 기반 `ConfirmDialog`가 1px border, 2px radius, 그림자 없는 스타일로 뜬다. 확인 시 진행 중 로드·스캔을 무효화하고 홈으로 돌아간다.
+- SCAN RESULT 헤더와 에디터 top bar는 `lg:h-14 xl:h-16`을 공유한다. 타이틀 블록은 `leading-none`/`leading-tight`로 줄여 64px 안에서 위아래 여백을 확보하고, 두 헤더의 하단 1px 선이 같은 높이에 놓인다.
+- 헤더 우측에는 GitHub 저장소 아이콘 링크를 두고 새 탭으로 연다(`target='_blank'`, `rel='noopener noreferrer'`). lucide 1.84에 brand 아이콘이 없어 inline SVG를 쓴다.

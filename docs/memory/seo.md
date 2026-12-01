@@ -70,6 +70,8 @@
 - `test-pwa-seo.ts`: title 49자(HTML escape 포함), description 158자, JSON-LD 5타입, WebApplication 무료 Offer, Person 이메일, ImageObject 1200×630, manifest 3아이콘, OG 63KB, sitemap 3 URL, robots host, canonical/hreflang 일치, 3 로케일 `<html lang>`.
 - `test-refinements.ts`: 1920px 레이아웃과 홈 모달, PNG 품질 숨김, 단일 구분선, 모바일 390px.
 - `test-flagship.ts`: HEIC·저장 옵션·다국어·다운로드 회귀.
+- Vercel 프로덕션 배포에서 `/`, `/ko`, `/ja`, sitemap, robots, OG, 아이콘 200. CSP에 `upgrade-insecure-requests`, HSTS, X-Frame-Options DENY, X-Content-Type-Options nosniff가 포함된다. Analytics/Speed Insights 스크립트도 200이다.
+- 커스텀 도메인 `photo.hyns.dev` 연결 전이라 실제 도메인 기준 색인·Search Console 확인은 남아 있다.
 
 ## 남은 위험
 

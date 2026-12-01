@@ -231,7 +231,7 @@ Bun 1.4.5, 개발 기기. 2400×3200 입력(7.68MP) → 2241×2920 결과.
 | 2026-12-01 | PWA/SEO E2E      | Playwright + fetch                        | title 49자, description 158자, JSON-LD 5타입, manifest 3아이콘, OG 63KB               |
 | 2026-12-01 | 오프라인         | Playwright `context.setOffline(true)`     | SW 제어 후 새로고침·PNG 업로드·스캔·다운로드 활성화 성공                              |
 | 2026-12-01 | 회귀             | `test-flagship.ts`                        | HEIC 609×838, 저장 옵션 400×291 7.6KB, EN/KO/JA, 오류·외부 요청 0건                   |
-| 2026-12-01 | 단위·정적 검사   | `bun test`, typecheck, lint, format:check | 21 pass, 오류 없음                                                                    |
+| 2026-12-01 | 단위·정적 검사   | `bun test`, typecheck, lint, format:check | 35 pass, 오류 없음                                                                    |
 | 2026-12-01 | 프로덕션 빌드    | `bun run build`                           | 정적 라우트 생성, PWA 자산 27개                                                       |
 
 - PWA precache는 `.next/static` 전체와 아이콘·OG·스크린샷·manifest·세 로케일 HTML을 포함한다.
@@ -244,3 +244,48 @@ Bun 1.4.5, 개발 기기. 2400×3200 입력(7.68MP) → 2241×2920 결과.
 - `dev` 브랜치에 변경을 커밋하고 `B-HS/scan-cropper` 원격에 push한다.
 - `prod` 브랜치를 만들어 프로덕션 기준으로 사용하고 GitHub 기본 브랜치로 설정한다.
 - Vercel CLI로 `scan-cropper` 프로젝트를 GitHub 저장소에 연결하고 프로덕션 배포를 실행한다. 도메인 등 나머지 설정은 사용자가 처리한다.
+
+## UI 정리·README·확장자 고도화 (2026-12-01)
+
+### 체크리스트
+
+- [x] SCAN RESULT 헤더 높이를 왼쪽 에디터 top bar와 동일하게 맞춤
+- [x] 사이트 footer 제거, 헤더에 GitHub 저장소 아이콘 링크 추가
+- [x] README를 R-BMS·raw-viewer 스타일의 짧은 문서로 재작성하고 reference/attribution 제거
+- [x] SVG·SVGZ·TGA·PNM·QOI·HDR 디코더와 JXL/JP2 네이티브 경로 추가
+- [x] 파일 선택 accept·형식 라벨·오류 코드·EN/KO/JA 문구 확장
+- [x] 디코더 단위 테스트와 6개 신규 포맷 브라우저 E2E
+- [x] UI·PWA/SEO·flagship 회귀, 프로덕션 빌드, Vercel 배포 확인
+- [ ] 최종 dev 커밋·prod fast-forward·push
+
+### 결정
+
+- SCAN RESULT 헤더는 `lg:h-14 xl:h-16`을 에디터 top bar와 공유한다. 타이틀 블록은 `leading-none`/`leading-tight`로 줄여 64px 안에서 위아래 여백을 확보한다.
+- footer는 완전히 제거한다. 로케일 alternates는 head hreflang과 sitemap이 담당하고, 언어 전환은 헤더에 남긴다.
+- GitHub 아이콘은 lucide 1.84에 brand 아이콘이 없어 inline SVG로 넣는다. `target='_blank'`, `rel='noopener noreferrer'`를 쓴다.
+- README는 centered icon/title/tagline, screenshot, Features, Formats, Development만 남긴다. reference·third-party attribution·license 문구는 넣지 않는다.
+- 포맷은 네이티브 우선 + 작은 번들 디코더 조합으로 늘린다. SVG는 `<img>` 래스터화, SVGZ는 gzip 해제(8MB 제한), TGA/PNM/QOI/HDR은 자체 디코더, JXL/JP2는 브라우저 네이티브 지원 시에만 연다.
+- TGA/PNM/QOI/HDR 디코더는 4000만 화소 제한과 전용 오류 코드를 가진다. 새 디코더 청크는 서비스 워커가 오프라인용으로 precache한다.
+
+### 검증
+
+| 날짜       | 검증          | 도구                              | 결과                                                                    |
+| ---------- | ------------- | --------------------------------- | ----------------------------------------------------------------------- |
+| 2026-12-01 | UI 회귀 E2E   | Playwright 1920×1080, 390×844     | SCAN RESULT 헤더 64px, footer 0, GitHub 링크, 헤더 우측 1760            |
+| 2026-12-01 | 확장자 E2E    | Playwright + Chrome               | SVG·SVGZ·TGA·PPM·QOI·HDR 64×64 로드, TGA 스캔, 오류 0건                 |
+| 2026-12-01 | 단위 테스트   | `bun test`                        | 35 pass, 0 fail                                                         |
+| 2026-12-01 | 정적 검사     | typecheck, lint, format:check     | 오류 없음                                                               |
+| 2026-12-01 | 프로덕션 빌드 | `bun run build`                   | 성공, PWA 자산 32개                                                     |
+| 2026-12-01 | PWA/SEO 회귀  | `test-pwa-seo.ts`                 | JSON-LD 5타입, 오프라인 스캔, 콘솔·페이지 오류 0건                      |
+| 2026-12-01 | flagship 회귀 | `test-flagship.ts`                | HEIC·저장 옵션·EN/KO/JA·다운로드 유지                                   |
+| 2026-12-01 | Vercel 확인   | `vercel curl` (protection bypass) | `/`, `/sw.js`, manifest, sitemap, analytics·speed script 200, 보안 헤더 |
+| 2026-12-01 | Vercel 배포   | `vercel --prod`                   | `scan-cropper` Ready, 프로덕션 URL `scan-cropper-zeta.vercel.app`       |
+
+- Vercel은 SSO protection이 `all_except_custom_domains`라 preview alias는 보호되고, 사용자가 연결할 `photo.hyns.dev` 커스텀 도메인은 공개된다.
+- 최종 에디터 스크린샷 `36-result.png`를 `docs/assets/photo-scanner-preview.png`로 교체했다.
+- 상세: `docs/memory/image-decoding.md`, `docs/memory/pwa-offline.md`, `docs/quality-assurance/scanframe.md`.
+
+### Git
+
+- `dev`에 후속 커밋을 만들고 `prod`로 fast-forward한 뒤 두 브랜치를 push한다.
+- Vercel 프로젝트 `scan-cropper`는 `B-HS/scan-cropper`에 연결되어 있다.

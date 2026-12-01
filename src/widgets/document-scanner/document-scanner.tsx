@@ -8,7 +8,7 @@ import { PhotoDropzone } from '@features/photo-dropzone/photo-dropzone'
 import { SavePanel } from '@features/save-panel/save-panel'
 import { INITIAL_INSET_RATIO, MAX_UPLOAD_MB, SCAN_MODES, type ScanMode } from '@shared/constants/scanner'
 import { IMAGE_LOAD_ERROR_KEY, SCAN_ERROR_KEY } from '@shared/i18n/error-keys'
-import { LOCALE_PATH, LOCALES, LOCALE_LABEL, LOCALE_NAME, type Locale } from '@shared/i18n/locale'
+import { LOCALE_PATH, type Locale } from '@shared/i18n/locale'
 import type { TranslationKey } from '@shared/i18n/messages/en'
 import { SCAN_MODE_KEY } from '@shared/i18n/scan-mode-keys'
 import { useI18n } from '@shared/i18n/use-i18n'
@@ -17,6 +17,7 @@ import type { Point } from '@shared/lib/geometry'
 import { loadImageFile, readCanvasImage } from '@shared/lib/image'
 import { IMAGE_FILE_ACCEPT } from '@shared/lib/image-format'
 import { scanImage } from '@shared/lib/scan'
+import { REPOSITORY_URL } from '@shared/seo/site'
 import type { LoadedImage, RgbaImage } from '@shared/types/image'
 import { Button } from '@shared/ui/button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -261,6 +262,16 @@ export const DocumentScanner: FC = () => {
 
                     <div className='flex shrink-0 items-center gap-1'>
                         <LanguageSwitcher onLocaleChange={handleLocaleChange} />
+                        <a
+                            href={REPOSITORY_URL}
+                            target='_blank'
+                            rel='noopener noreferrer'
+                            aria-label={t('header.repository')}
+                            className='grid size-7 place-items-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-scan'>
+                            <svg viewBox='0 0 24 24' aria-hidden='true' className='size-3.5' fill='currentColor'>
+                                <path d='M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.16-.02-2.1-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.25 5.69.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .3.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z' />
+                            </svg>
+                        </a>
                         {source && (
                             <>
                                 <span aria-hidden='true' className='mx-1 h-4 w-px bg-border' />
@@ -276,11 +287,13 @@ export const DocumentScanner: FC = () => {
 
             {source ? (
                 <main className='mx-auto flex w-full max-w-[1600px] flex-1 flex-col border-x border-border'>
-                    <div className='relative flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2 sm:px-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center'>
+                    <div className='relative flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2 sm:px-4 lg:grid lg:h-14 lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:py-0 xl:h-16'>
                         <div className='flex min-w-0 flex-col items-start gap-0.5 lg:col-start-2 lg:items-center lg:whitespace-nowrap lg:text-center'>
-                            <span className='text-[9px] font-medium tracking-[0.16em] text-muted-foreground uppercase'>{t('editor.eyebrow')}</span>
-                            <h1 className='text-sm font-medium tracking-tight sm:text-base'>{t('editor.title')}</h1>
-                            <p className='hidden text-[10px] text-muted-foreground xl:block'>{t('editor.subtitle')}</p>
+                            <span className='text-[9px] leading-none font-medium tracking-[0.16em] text-muted-foreground uppercase'>
+                                {t('editor.eyebrow')}
+                            </span>
+                            <h1 className='text-sm leading-tight font-medium tracking-tight sm:text-base'>{t('editor.title')}</h1>
+                            <p className='hidden text-[10px] leading-none text-muted-foreground xl:block'>{t('editor.subtitle')}</p>
                         </div>
                         <div className='flex items-center gap-1.5 lg:col-start-3 lg:justify-self-end'>
                             <Button variant='ghost' size='sm' onClick={handleResetPoints} disabled={isLoadingFile}>
@@ -385,27 +398,6 @@ export const DocumentScanner: FC = () => {
                     <SeoContent />
                 </main>
             )}
-
-            <footer className='border-t border-border'>
-                <div className='mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-3 py-2 text-[9px] tracking-[0.08em] text-muted-foreground uppercase wide-flush-left wide-flush-right'>
-                    <span>{t('footer.local')}</span>
-                    {!source && (
-                        <nav aria-label={t('language.label')} className='flex items-center gap-3'>
-                            {LOCALES.map((value) => (
-                                <a
-                                    key={value}
-                                    href={LOCALE_PATH[value]}
-                                    hrefLang={value}
-                                    aria-label={LOCALE_NAME[value]}
-                                    aria-current={value === locale ? 'page' : undefined}
-                                    className='transition-colors hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-scan aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4'>
-                                    {LOCALE_LABEL[value]}
-                                </a>
-                            ))}
-                        </nav>
-                    )}
-                </div>
-            </footer>
 
             <ConfirmDialog
                 open={isHomeDialogOpen}

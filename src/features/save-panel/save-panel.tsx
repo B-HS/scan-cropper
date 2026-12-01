@@ -195,7 +195,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
 
     return (
         <aside className='flex min-h-0 flex-col bg-background lg:sticky lg:top-12 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto'>
-            <div className='flex items-center justify-between gap-2 border-b border-border px-3 py-2'>
+            <div className='flex items-center justify-between gap-2 border-b border-border px-3 py-2 lg:h-14 lg:py-0 xl:h-16'>
                 <h2 className='text-[10px] font-medium tracking-[0.16em] uppercase'>{t('result.title')}</h2>
                 {result &&
                     (isStale ? (

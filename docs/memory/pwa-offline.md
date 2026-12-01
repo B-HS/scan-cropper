@@ -71,6 +71,15 @@
 - 로컬 프로덕션 E2E에서는 Vercel 스크립트가 없어 `/_vercel/...` 404와 불필요한 콘솔 오류가 생기지 않는다.
 - `vercel.json`은 `framework: nextjs`, `installCommand: bun install`, `buildCommand: bun run build`를 지정한다.
 
+## 배포 확인
+
+- Vercel 프로덕션 배포 `scan-cropper-mllu6kc6f-b-hs-projects.vercel.app`에서 `vercel curl`로 확인했다.
+- `/` 200 HTML, `/sw.js` 200 4082B, `/manifest.webmanifest` 200 1214B, `/sitemap.xml`·`/robots.txt`·OG·512 아이콘 200.
+- CSP에 `upgrade-insecure-requests`, HSTS `max-age=31536000; includeSubDomains`, X-Frame-Options DENY, X-Content-Type-Options nosniff가 포함된다.
+- `/_vercel/insights/script.js`와 `/_vercel/speed-insights/script.js`가 200이다.
+- 프로젝트 protection은 `all_except_custom_domains`다. `scan-cropper-zeta.vercel.app` preview alias는 보호되고, `photo.hyns.dev` 커스텀 도메인은 공개된다.
+- `public/sw.js`는 Vercel 빌드 산출물에 포함되어 정상 서빙된다.
+
 ## 검증
 
 - `test-pwa-seo.ts`가 manifest, 3개 아이콘, OG 63KB, 스크린샷 200, `sw.js`/`sw-assets.json` 200을 확인한다.
@@ -82,4 +91,4 @@
 - 서비스 워커 업데이트는 다음 온라인 방문에서 적용된다. 즉시 강제 업데이트 UI는 아직 없다.
 - Safari/iOS의 standalone 설치와 SW 동작은 실제 기기에서 추가 QA가 필요하다.
 - `sw-assets.json`은 모든 청크를 precache하므로 첫 설치 네트워크 사용량이 증가한다. 현재 앱은 작아서 허용 범위다.
-- `public/sw.js`는 정적 파일이므로 Vercel 빌드 산출물에 포함되는지 배포 후 확인해야 한다. 포함되지 않으면 `public/sw.js`를 커밋하거나 route handler로 전환한다.
+- Vercel preview alias는 SSO protection으로 보호된다. 커스텀 도메인 연결 후 `/sw.js`·manifest·offline을 다시 확인한다.

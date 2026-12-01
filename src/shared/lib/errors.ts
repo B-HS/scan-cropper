@@ -1,5 +1,20 @@
 export type ImageLoadErrorCode =
-    'unsupported-format' | 'too-large' | 'unreadable' | 'heic-failed' | 'tiff-failed' | 'canvas-unavailable' | 'empty-image'
+    | 'unsupported-format'
+    | 'too-large'
+    | 'decode-too-large'
+    | 'unreadable'
+    | 'heic-failed'
+    | 'tiff-failed'
+    | 'svg-failed'
+    | 'svgz-failed'
+    | 'tga-failed'
+    | 'pnm-failed'
+    | 'qoi-failed'
+    | 'hdr-failed'
+    | 'jxl-failed'
+    | 'jp2-failed'
+    | 'canvas-unavailable'
+    | 'empty-image'
 
 export class ImageLoadError extends Error {
     readonly code: ImageLoadErrorCode

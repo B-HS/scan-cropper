@@ -17,3 +17,13 @@
 - `dev`와 `prod` 브랜치를 만들고 `prod`를 GitHub 기본 브랜치로 설정한다.
 - Vercel 프로젝트는 GitHub 저장소와 연결하고 `prod`를 프로덕션 브랜치로 설정한다. CLI에서 프로덕션 브랜치를 지정할 수 없으면 사용자가 대시보드에서 설정한다.
 - 인증 토큰·키는 문서에 기록하지 않는다.
+
+## 배포 결과
+
+- GitHub `B-HS/scan-cropper`가 `dev`와 `prod`를 가진다. 기본 브랜치는 `prod`다.
+- Vercel 프로젝트 `scan-cropper`(b-hs-projects)가 GitHub 저장소에 연결되어 있다.
+- 첫 프로덕션 배포는 `scan-cropper-mllu6kc6f-b-hs-projects.vercel.app`이며 `scan-cropper-zeta.vercel.app` alias가 붙어 있다.
+- Vercel SSO protection은 `all_except_custom_domains`다. preview alias는 보호되고, 사용자가 연결할 `photo.hyns.dev` 커스텀 도메인은 공개된다.
+- Vercel에서 `/`, `/sw.js`(4082B), `/manifest.webmanifest`(1214B), sitemap·robots·OG·icons가 200으로 응답했다. CSP·HSTS·X-Frame-Options가 적용됐고 Analytics/Speed Insights 스크립트도 200이다.
+- `@vercel/otel` instrumentation은 `VERCEL=1`에서 등록된다. Observability Plus 유료 설정은 사용자가 필요할 때 켠다.
+- 커스텀 도메인 연결, Search Console/Naver 인증, Vercel Observability Plus 설정은 사용자가 처리한다.

@@ -1,6 +1,7 @@
 import type { Locale } from '@shared/i18n/locale'
 
 export const SITE_URL = 'https://photo.hyns.dev'
+export const REPOSITORY_URL = 'https://github.com/B-HS/scan-cropper'
 export const SITE_NAME = 'Photo Scanner & Cropper'
 export const AUTHOR_NAME = 'Hyunseok Byun'
 export const AUTHOR_EMAIL = 'hs@gumyo.net'
