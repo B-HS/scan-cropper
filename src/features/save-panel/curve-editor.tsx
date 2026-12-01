@@ -3,6 +3,7 @@
 import { useEffect, useRef, type FC, type KeyboardEvent, type PointerEvent } from 'react'
 import { createCurveLut, type CurvePoints } from '@shared/lib/color-adjustments'
 import { clamp } from '@shared/lib/math'
+import { cn } from '@shared/lib/utils'
 
 type CurveEditorProps = {
     points: CurvePoints
@@ -10,6 +11,7 @@ type CurveEditorProps = {
     label: string
     getPointLabel: (index: number) => string
     onChange: (points: CurvePoints) => void
+    readOnly?: boolean
 }
 
 const VIEW_SIZE = 100
@@ -35,7 +37,7 @@ const buildCurvePath = (points: CurvePoints) => {
     return path.trim()
 }
 
-export const CurveEditor: FC<CurveEditorProps> = ({ points, color, label, getPointLabel, onChange }) => {
+export const CurveEditor: FC<CurveEditorProps> = ({ points, color, label, getPointLabel, onChange, readOnly = false }) => {
     const svgRef = useRef<SVGSVGElement>(null)
     const dragIndexRef = useRef<number | null>(null)
     const lastTapRef = useRef<{ index: number; time: number } | null>(null)
@@ -166,11 +168,11 @@ export const CurveEditor: FC<CurveEditorProps> = ({ points, color, label, getPoi
             viewBox={`0 0 ${VIEW_SIZE} ${VIEW_SIZE}`}
             role='group'
             aria-label={label}
-            className='mx-auto block h-52 w-52 touch-none border border-border bg-background select-none'
-            onPointerDown={handleSurfacePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}>
+            className={cn('mx-auto block h-52 w-52 border border-border bg-background', readOnly ? 'cursor-default' : 'touch-none select-none')}
+            onPointerDown={readOnly ? undefined : handleSurfacePointerDown}
+            onPointerMove={readOnly ? undefined : handlePointerMove}
+            onPointerUp={readOnly ? undefined : handlePointerUp}
+            onPointerCancel={readOnly ? undefined : handlePointerUp}>
             <g className='text-border'>
                 {GRID_LINES.map((position) => (
                     <g key={position}>
@@ -181,30 +183,33 @@ export const CurveEditor: FC<CurveEditorProps> = ({ points, color, label, getPoi
             </g>
             <line x1={0} y1={VIEW_SIZE} x2={VIEW_SIZE} y2={0} stroke='currentColor' strokeWidth={0.4} strokeDasharray='2 2' className='text-border' />
             <path d={buildCurvePath(points)} fill='none' stroke={color} strokeWidth={1.6} strokeLinecap='round' />
-            {points.map((point, index) => (
-                <g
-                    key={index}
-                    role='slider'
-                    tabIndex={0}
-                    aria-label={getPointLabel(index)}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.round(point.y * 100)}
-                    aria-orientation='vertical'
-                    className='cursor-grab outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-scan active:cursor-grabbing'
-                    onPointerDown={(event) => handlePointPointerDown(event, index)}
-                    onKeyDown={(event) => handlePointKeyDown(event, index)}>
-                    <circle cx={point.x * VIEW_SIZE} cy={(1 - point.y) * VIEW_SIZE} r={HANDLE_HIT_RADIUS} fill='transparent' />
-                    <circle
-                        cx={point.x * VIEW_SIZE}
-                        cy={(1 - point.y) * VIEW_SIZE}
-                        r={HANDLE_RADIUS}
-                        fill={color}
-                        stroke='var(--color-background)'
-                        strokeWidth={0.9}
-                    />
-                </g>
-            ))}
+            {readOnly &&
+                points.map((point, index) => <circle key={index} cx={point.x * VIEW_SIZE} cy={(1 - point.y) * VIEW_SIZE} r={1.6} fill={color} />)}
+            {!readOnly &&
+                points.map((point, index) => (
+                    <g
+                        key={index}
+                        role='slider'
+                        tabIndex={0}
+                        aria-label={getPointLabel(index)}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.round(point.y * 100)}
+                        aria-orientation='vertical'
+                        className='cursor-grab outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-scan active:cursor-grabbing'
+                        onPointerDown={(event) => handlePointPointerDown(event, index)}
+                        onKeyDown={(event) => handlePointKeyDown(event, index)}>
+                        <circle cx={point.x * VIEW_SIZE} cy={(1 - point.y) * VIEW_SIZE} r={HANDLE_HIT_RADIUS} fill='transparent' />
+                        <circle
+                            cx={point.x * VIEW_SIZE}
+                            cy={(1 - point.y) * VIEW_SIZE}
+                            r={HANDLE_RADIUS}
+                            fill={color}
+                            stroke='var(--color-background)'
+                            strokeWidth={0.9}
+                        />
+                    </g>
+                ))}
         </svg>
     )
 }

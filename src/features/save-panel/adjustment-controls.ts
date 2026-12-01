@@ -1,7 +1,7 @@
 import type { TranslationKey } from '@shared/i18n/messages/en'
 import type { ColorAdjustments } from '@shared/lib/color-adjustments'
 
-export type AdjustmentTab = 'light' | 'color' | 'curve' | 'mixer' | 'detail' | 'effects' | 'output'
+export type AdjustmentTab = 'light' | 'color' | 'curve' | 'mixer' | 'selective' | 'detail' | 'effects' | 'output'
 export type AdjustmentControlTab = 'light' | 'color' | 'detail' | 'effects'
 
 export type AdjustmentControl = {
@@ -17,6 +17,7 @@ export const ADJUSTMENT_TABS = [
     { value: 'color', labelKey: 'adjust.tab.color' },
     { value: 'curve', labelKey: 'adjust.tab.curve' },
     { value: 'mixer', labelKey: 'adjust.tab.mixer' },
+    { value: 'selective', labelKey: 'adjust.tab.selective' },
     { value: 'detail', labelKey: 'adjust.tab.detail' },
     { value: 'effects', labelKey: 'adjust.tab.effects' },
     { value: 'output', labelKey: 'adjust.tab.output' },

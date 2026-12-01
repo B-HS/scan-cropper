@@ -13,16 +13,27 @@ import {
     DEFAULT_COLOR_ADJUSTMENTS,
     DEFAULT_COLOR_MIXER_ADJUSTMENTS,
     DEFAULT_CURVE_ADJUSTMENTS,
-    isDefaultColorAdjustments,
+    DEFAULT_PARAMETRIC_ADJUSTMENTS,
+    DEFAULT_SELECTIVE_ADJUSTMENTS,
     isDefaultColorMixer,
     isDefaultCurveAdjustments,
+    isDefaultParametricAdjustments,
+    isDefaultPipeline,
+    isDefaultSelectiveColor,
     type ColorAdjustments,
     type ColorMixerAdjustments,
     type ColorMixerRange,
     type ColorMixerValue,
+    type ColorPipeline,
     type CurveAdjustments,
     type CurveChannel,
+    type CurveMode,
     type CurvePoints,
+    type ParametricAdjustments,
+    type SelectiveAdjustments,
+    type SelectiveMode,
+    type SelectiveRange,
+    type SelectiveValue,
 } from '@shared/lib/color-adjustments'
 import { buildDefaultExportBase, buildExportFileName, canvasToBlob, downloadBlob, imageToCanvas } from '@shared/lib/image'
 import { clamp } from '@shared/lib/math'
@@ -36,6 +47,7 @@ import { AdjustmentSlider } from './adjustment-slider'
 import { ADJUSTMENT_CONTROLS, ADJUSTMENT_TABS, formatAdjustmentValue, type AdjustmentControlTab, type AdjustmentTab } from './adjustment-controls'
 import { CurvePanel } from './curve-panel'
 import { MixerPanel } from './mixer-panel'
+import { SelectivePanel } from './selective-panel'
 
 type SavePanelProps = {
     result: RgbaImage | null
@@ -106,15 +118,21 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
     const [exportState, setExportState] = useState<ExportState | null>(null)
     const [adjustments, setAdjustments] = useState<ColorAdjustments>(DEFAULT_COLOR_ADJUSTMENTS)
     const [curves, setCurves] = useState<CurveAdjustments>(DEFAULT_CURVE_ADJUSTMENTS)
+    const [curveMode, setCurveMode] = useState<CurveMode>('points')
+    const [parametric, setParametric] = useState<ParametricAdjustments>(DEFAULT_PARAMETRIC_ADJUSTMENTS)
     const [mixer, setMixer] = useState<ColorMixerAdjustments>(DEFAULT_COLOR_MIXER_ADJUSTMENTS)
+    const [selective, setSelective] = useState<SelectiveAdjustments>(DEFAULT_SELECTIVE_ADJUSTMENTS)
+    const [selectiveMode, setSelectiveMode] = useState<SelectiveMode>('relative')
     const [activeAdjustmentTab, setActiveAdjustmentTab] = useState<AdjustmentTab>('light')
     const [activeCurveChannel, setActiveCurveChannel] = useState<CurveChannel>('rgb')
     const [activeMixerRange, setActiveMixerRange] = useState<ColorMixerRange>('red')
+    const [activeSelectiveRange, setActiveSelectiveRange] = useState<SelectiveRange>('reds')
     const shareCapability = useShareCapability()
 
     const fileName = fileNameState.source === sourceFileName ? fileNameState.value : ''
+    const pipeline: ColorPipeline = { adjustments, curves, curveMode, parametric, mixer, selective, selectiveMode }
     const exportKey = result
-        ? `${resultVersion}|${format}|${quality}|${resolution}|${rotation}|${flipX}|${flipY}|${customWidth}|${JSON.stringify([adjustments, curves, mixer])}`
+        ? `${resultVersion}|${format}|${quality}|${resolution}|${rotation}|${flipX}|${flipY}|${customWidth}|${JSON.stringify(pipeline)}`
         : null
     const isCurrentExport = exportKey !== null && exportState?.key === exportKey
     const exportBlob = isCurrentExport ? (exportState?.blob ?? null) : null
@@ -128,9 +146,10 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
     const resolutionOptions = RESOLUTION_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) }))
     const qualityPercent = Math.round(quality * 100)
     const formatLabel = format === 'png' ? 'PNG' : 'JPG'
-    const hasCurveAdjustments = !isDefaultCurveAdjustments(curves)
+    const hasCurveAdjustments = curveMode === 'points' ? !isDefaultCurveAdjustments(curves) : !isDefaultParametricAdjustments(parametric)
     const hasMixerAdjustments = !isDefaultColorMixer(mixer)
-    const hasAdjustments = !isDefaultColorAdjustments(adjustments) || hasCurveAdjustments || hasMixerAdjustments
+    const hasSelectiveAdjustments = !isDefaultSelectiveColor(selective)
+    const hasAdjustments = !isDefaultPipeline(pipeline)
     const hasOutput = rotation !== 0 || flipX || flipY || customWidth.trim() !== '' || fileName.trim() !== ''
     const hasAdvanced = hasAdjustments || hasOutput
     const activeAdjustmentTabInfo = ADJUSTMENT_TABS.find((tab) => tab.value === activeAdjustmentTab) ?? ADJUSTMENT_TABS[0]
@@ -145,6 +164,10 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
 
         if (activeAdjustmentTab === 'mixer') {
             return hasMixerAdjustments
+        }
+
+        if (activeAdjustmentTab === 'selective') {
+            return hasSelectiveAdjustments
         }
 
         return ADJUSTMENT_CONTROLS[activeAdjustmentTab].some((control) => adjustments[control.key] !== DEFAULT_COLOR_ADJUSTMENTS[control.key])
@@ -178,7 +201,9 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
     const handleResetAll = () => {
         setAdjustments(DEFAULT_COLOR_ADJUSTMENTS)
         setCurves(DEFAULT_CURVE_ADJUSTMENTS)
+        setParametric(DEFAULT_PARAMETRIC_ADJUSTMENTS)
         setMixer(DEFAULT_COLOR_MIXER_ADJUSTMENTS)
+        setSelective(DEFAULT_SELECTIVE_ADJUSTMENTS)
         handleResetOutput()
     }
 
@@ -190,11 +215,17 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
 
         if (activeAdjustmentTab === 'curve') {
             setCurves(DEFAULT_CURVE_ADJUSTMENTS)
+            setParametric(DEFAULT_PARAMETRIC_ADJUSTMENTS)
             return
         }
 
         if (activeAdjustmentTab === 'mixer') {
             setMixer(DEFAULT_COLOR_MIXER_ADJUSTMENTS)
+            return
+        }
+
+        if (activeAdjustmentTab === 'selective') {
+            setSelective(DEFAULT_SELECTIVE_ADJUSTMENTS)
             return
         }
 
@@ -219,6 +250,14 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
 
     const handleMixerChange = (range: ColorMixerRange, key: keyof ColorMixerValue, value: number) => {
         setMixer((previous) => ({ ...previous, [range]: { ...previous[range], [key]: value } }))
+    }
+
+    const handleParametricChange = (key: keyof ParametricAdjustments, value: number) => {
+        setParametric((previous) => ({ ...previous, [key]: value }))
+    }
+
+    const handleSelectiveChange = (range: SelectiveRange, key: keyof SelectiveValue, value: number) => {
+        setSelective((previous) => ({ ...previous, [range]: { ...previous[range], [key]: value } }))
     }
 
     const handleDownload = () => {
@@ -258,6 +297,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
 
         const timer = window.setTimeout(async () => {
             try {
+                const colorPipeline: ColorPipeline = { adjustments, curves, curveMode, parametric, mixer, selective, selectiveMode }
                 const rotated = getRotatedSize(result.width, result.height, rotation)
                 const output = getOutputSize(rotated, resolution, customWidth)
                 const source = imageToCanvas(result)
@@ -279,7 +319,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                             preview.width,
                             preview.height,
                         )
-                        applyColorAdjustments(previewContext, preview.width, preview.height, adjustments, curves, mixer)
+                        applyColorAdjustments(previewContext, preview.width, preview.height, colorPipeline)
                     }
                 }
 
@@ -293,7 +333,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                 }
 
                 drawTransformedImage(exportContext, source, result.width, result.height, { rotation, flipX, flipY }, output.width, output.height)
-                applyColorAdjustments(exportContext, output.width, output.height, adjustments, curves, mixer)
+                applyColorAdjustments(exportContext, output.width, output.height, colorPipeline)
                 const blob = await canvasToBlob(exportCanvas, format, quality)
 
                 if (cancelled) {
@@ -314,7 +354,24 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
             cancelled = true
             window.clearTimeout(timer)
         }
-    }, [adjustments, curves, customWidth, exportKey, flipX, flipY, format, mixer, quality, resolution, result, rotation])
+    }, [
+        adjustments,
+        curveMode,
+        curves,
+        customWidth,
+        exportKey,
+        flipX,
+        flipY,
+        format,
+        mixer,
+        parametric,
+        quality,
+        resolution,
+        result,
+        rotation,
+        selective,
+        selectiveMode,
+    ])
 
     return (
         <aside className='flex min-h-0 flex-col bg-background lg:sticky lg:top-12 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto'>
@@ -501,7 +558,10 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                         </summary>
 
                         <div className='pt-2'>
-                            <div role='tablist' aria-label={t('save.adjustments')} className='grid grid-cols-7 border border-border'>
+                            <div
+                                role='tablist'
+                                aria-label={t('save.adjustments')}
+                                className='grid grid-cols-4 gap-px overflow-hidden rounded-[2px] border border-border bg-border'>
                                 {ADJUSTMENT_TABS.map((tab) => (
                                     <button
                                         key={tab.value}
@@ -512,10 +572,10 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                         aria-controls='adjustment-panel'
                                         onClick={() => setActiveAdjustmentTab(tab.value)}
                                         className={cn(
-                                            'h-7 border-r border-border px-0.5 text-[8px] font-medium tracking-[0.02em] whitespace-nowrap uppercase transition-colors last:border-r-0',
+                                            'h-7 px-0.5 text-[8px] font-medium tracking-[0.02em] whitespace-nowrap uppercase transition-colors',
                                             activeAdjustmentTab === tab.value
                                                 ? 'bg-foreground text-background'
-                                                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                                                : 'bg-background text-muted-foreground hover:bg-muted hover:text-foreground',
                                         )}>
                                         {t(tab.labelKey)}
                                     </button>
@@ -644,8 +704,12 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                     <CurvePanel
                                         curves={curves}
                                         channel={activeCurveChannel}
+                                        mode={curveMode}
+                                        parametric={parametric}
                                         onChannelChange={setActiveCurveChannel}
+                                        onModeChange={setCurveMode}
                                         onChange={handleCurveChange}
+                                        onParametricChange={handleParametricChange}
                                     />
                                 )}
 
@@ -655,6 +719,17 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                         range={activeMixerRange}
                                         onRangeChange={setActiveMixerRange}
                                         onChange={handleMixerChange}
+                                    />
+                                )}
+
+                                {activeAdjustmentTab === 'selective' && (
+                                    <SelectivePanel
+                                        selective={selective}
+                                        range={activeSelectiveRange}
+                                        mode={selectiveMode}
+                                        onRangeChange={setActiveSelectiveRange}
+                                        onModeChange={setSelectiveMode}
+                                        onChange={handleSelectiveChange}
                                     />
                                 )}
 

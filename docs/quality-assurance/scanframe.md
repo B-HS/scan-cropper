@@ -4,7 +4,7 @@
 
 | 날짜       | 검증               | 명령 또는 도구                                | 결과                                                       |
 | ---------- | ------------------ | --------------------------------------------- | ---------------------------------------------------------- |
-| 2026-12-01 | 단위 테스트        | `bun test`                                    | 47 pass, 0 fail                                            |
+| 2026-12-01 | 단위 테스트        | `bun test`                                    | 54 pass, 0 fail                                            |
 | 2026-12-01 | 타입 검사          | `bun run typecheck`                           | 오류 없음                                                  |
 | 2026-12-01 | 린트               | `bun run lint`                                | 오류·경고 없음                                             |
 | 2026-12-01 | 포맷               | `bun run format:check`                        | 통과                                                       |
@@ -13,9 +13,10 @@
 | 2026-12-01 | UI 회귀 E2E        | Playwright 1920×1080, 390×844                 | 통과                                                       |
 | 2026-12-01 | PWA/SEO E2E        | Playwright + fetch                            | 통과                                                       |
 | 2026-12-01 | PWA guide E2E      | Playwright `/pwa` 3개 로케일                  | 통과                                                       |
-| 2026-12-01 | Adjustments E2E    | Playwright 1440×1000, 390×844                 | 7탭, curves·mixer·exposure·reset, 모바일 overflow 없음     |
+| 2026-12-01 | Adjustments E2E    | Playwright 1440×1000, 390×844                 | 8탭, curves·parametric·mixer·selective, overflow 없음      |
 | 2026-12-01 | 라이브 Adjustments | Playwright `https://photo.hyns.dev`           | 7탭·curves·mixer·reset, 44/44 헤더, 오류 0                 |
 | 2026-12-01 | 성능 E2E           | Playwright 드래그 80 step                     | desktop 1720ms, mobile 1524ms                              |
+| 2026-12-01 | 색보정 벤치마크    | Bun 12MP 4000×3000                            | mixer 277–380ms, detail 151–155ms, selective 1.6–1.8s      |
 | 2026-12-01 | 오프라인 E2E       | Playwright `context.setOffline(true)`         | PNG 스캔·PWA guide 렌더 성공                               |
 | 2026-12-01 | 모바일 레이아웃    | Playwright 390×844                            | 가로 스크롤 없음                                           |
 | 2026-12-01 | 라이브 E2E         | Playwright `https://photo.hyns.dev`           | 오프라인 scan+guide, HEIC·저장 유지                        |
@@ -82,16 +83,19 @@
 - 라이브 `photo.hyns.dev`에서 `test-share-live`로 데스크톱 Share·모바일 Save to Photos가 2MB PNG를 공유하고 다운로드 0건임을 확인했다.
 - 실제 iOS 공유 시트와 `사진에 저장`은 실기기에서 확인해야 한다.
 
-### 2026-12-01 색보정 7탭
+### 2026-12-01 색보정 8탭
 
-- Advanced settings를 Light/Color/Curves/Mixer/Detail/Effects/Output 7탭으로 나눴다. Light 8, Color 5, Detail 2, Effects 3, Output 4 컨트롤과 Curves 4채널, Mixer 8범위 × 3슬라이더.
+- Advanced settings를 Light/Color/Curves/Mixer/Selective/Detail/Effects/Output 8탭, 4열 2행으로 나눴다. Light 8, Color 5, Detail 2, Effects 3, Output 4 컨트롤, Curves 4채널 + Parametric 4슬라이더, Mixer 8범위 × 3슬라이더, Selective 9범위 × 4슬라이더.
 - `test-adjustments.ts`: 7탭, Light 8 슬라이더, Exposure -2로 미리보기 중심이 183,181,179 → 46,45,45로 어두워짐, Temperature +100으로 57,45,34, Reset all로 183,181,179 복귀, Output 탭의 custom width/rotation/flip/file name, 모바일 overflow 없음.
 - Curves: 기본 5포인트, RGB Point 4를 올려 183 → 235, 그래프 클릭으로 6번째 포인트 추가, 드래그로 어둡게, 더블클릭으로 삭제, Reset tab 원복. Red 채널 포인트를 올리면 R만 183 → 235로 바뀐다.
+- Parametric: Darks+Lights를 +100으로 올려 183 → 235, Reset tab 원복, Points로 전환하면 5포인트가 복귀한다.
 - Mixer: 8개 범위 칩과 Hue/Saturation/Luminance, Orange Luminance +100으로 183 → 255, Reset tab 원복.
+- Selective: 9개 범위, Cyan/Magenta/Yellow/Black, Relative/Absolute. 순수 red 220,30,30에 Absolute Cyan +100을 적용해 0,30,30, Relative에서는 변화 없음, Reset tab 원복.
 - 색보정은 스캔 결과를 바꾸지 않고 미리보기·저장 Blob에만 적용한다. `exportKey`에 adjustments JSON을 포함한다.
-- 톤은 256×256 LUT, WB/exposure는 채널 배율, saturation/vibrance/hue는 픽셀 루프, curves는 채널별 monotone cubic LUT, mixer는 HSL 범위 가중치, detail은 3×3 unsharp, effects는 vignette/grain/fade로 처리한다.
+- 톤은 256×256 LUT, WB/exposure는 채널 배율, saturation/vibrance/hue는 픽셀 루프, curves는 채널별 monotone cubic LUT, mixer는 hue 회전·luma 채도, selective는 CMYK 잉크, detail은 3×3 unsharp, effects는 vignette/grain/fade로 처리한다.
+- Mixer는 HSL 왕복을 제거해 12MP에서 501–593ms → 277–380ms로 줄었고, Detail은 전체 배열 대신 3행 버퍼를 써 추가 메모리를 144MB → 약 192KB로 줄였다.
 - `exportKey`에 adjustments·curves·mixer JSON을 모두 넣어 미리보기·예상 용량·Blob이 같은 설정을 쓴다.
-- 47개 단위 테스트 통과. 로컬 프로덕션 서버와 라이브 `photo.hyns.dev`에서 curves/mixer·44/44 헤더·HEIC·저장 회귀를 확인했다.
+- 54개 단위 테스트 통과. 로컬 프로덕션 서버와 라이브 `photo.hyns.dev`에서 curves/mixer/selective·44/44 헤더·HEIC·저장 회귀를 확인했다.
 - 실제 iPhone Safari의 슬라이더 반응성과 12MP Detail 메모리는 실기기 확인이 필요하다.
 
 ### 성능 참고
@@ -165,7 +169,7 @@ Bun 1.4.5, 개발 기기에서 2400×3200 입력(7.68MP)을 2241×2920 결과로
 - 웹/PWA는 사진 라이브러리에 직접 쓸 수 없다. `Save to Photos`는 시스템 공유 시트를 열고 사용자가 `사진에 저장`을 선택해야 한다.
 - 실제 iPhone Safari·홈 화면 앱과 Android의 공유 시트 항목 이름은 OS/브라우저 버전에 따라 다를 수 있다. 실기기 확인이 남아 있다.
 - 공유 시트를 취소하면 아무 일도 일어나지 않으며, 공유 실패 시 `Download file`로 대체해야 한다.
-- 색보정은 Camera Raw 계열 7탭이다. Curves는 채널별 1D 곡선이고 Mixer는 HSL 근사이며 Selective Color와 parametric curve는 포함하지 않았다.
+- 색보정은 Camera Raw 계열 8탭이다. Curves는 채널별 1D 포인트 곡선 또는 4슬라이더 parametric 근사이고, Mixer와 Selective Color는 HSL/CMYK 근사다.
 - 12MP 출력에 Sharpen/Clarity를 적용하면 blur 배열 때문에 메모리 사용량이 늘어난다. 기본값은 0이다.
 - Mixer가 켜지면 픽셀마다 RGB→HSL→RGB 변환을 한다. 12MP 출력에서 슬라이더 반응이 느려질 수 있다.
 - Curves 그래프의 포인터 드래그 감도는 실제 터치 기기에서 확인이 필요하다.

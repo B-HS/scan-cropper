@@ -12,6 +12,8 @@ i18n·저장 패널·확대경·엣지 디자인 기록은 [2026-12-01-i18n-save
 
 5탭 색보정과 에디터 헤더 정리 기록은 [2026-12-01-color-adjustments.md](./history/2026-12-01-color-adjustments.md)에 있다.
 
+Curves·Color Mixer 기록은 [2026-12-01-curves-color-mixer.md](./history/2026-12-01-curves-color-mixer.md)에 있다.
+
 ## UI 정렬·홈 모달·하단 정리 (2026-12-01)
 
 ### 체크리스트
@@ -235,44 +237,44 @@ i18n·저장 패널·확대경·엣지 디자인 기록은 [2026-12-01-i18n-save
 - `dev`에 모바일 저장 커밋 `d9f5d43`을 만들고 `prod`로 fast-forward한 뒤 push했다.
 - `photo.hyns.dev`에 배포(`dpl_B1aMWJmTrtE5YSmrmQg447dTkYMP`)했고, 라이브 share·PWA/SEO·guide E2E를 통과했다.
 
-## Curves·Color Mixer 탭 (2026-12-01)
+## Selective Color·Parametric·성능 (2026-12-01)
 
 ### 체크리스트
 
-- [x] 채널별 Curve 포인트 모델과 monotone cubic LUT, 단위 테스트
-- [x] Curves 에디터(추가·드래그·더블클릭 삭제·키보드)와 채널 칩
-- [x] Color Mixer 8범위 칩과 Hue/Saturation/Luminance 슬라이더
-- [x] save-panel 상태·exportKey·미리보기·Blob 연동, Reset tab/all
-- [x] EN/KO/JA 문구, 7탭 레이아웃과 모바일 overflow 확인
-- [x] 47개 단위 테스트와 adjustments·refinements·flagship·share·formats 회귀
+- [x] ColorPipeline 리팩터링과 Selective Color·Parametric Curve 수학, 단위 테스트
+- [x] Mixer hue 회전·luma 채도로 HSL 왕복 제거, Curve LUT 사전 합성
+- [x] Detail을 3행 버퍼 스트리밍으로 바꿔 추가 메모리 제거
+- [x] Curves Points/Parametric 모드와 Selective 탭, 4열 2행 8탭
+- [x] EN/KO/JA 문구, exportKey·Reset tab/all 연동
+- [x] 54개 단위 테스트, adjustments·회귀 E2E, 12MP 벤치마크
 - [x] README·memory·QA·history 기록
-- [x] 빌드·커밋·push·배포·라이브 확인
+- [ ] 빌드·커밋·push·배포·라이브 확인
 
 ### 결정
 
-- Curves는 채널별 5포인트에서 시작하되 클릭으로 추가, 더블클릭/Delete로 삭제하는 자유 포인트 1D 곡선으로 만든다. 보간은 Fritsch–Carlson monotone cubic으로 overshoot를 막는다.
-- Color Mixer는 HSL 근사로 8개 범위에 hue를 선형 가중 배분한다. Hue ±100은 ±40°, Saturation ±100은 0–2배, Luminance ±100은 ±0.35 lightness다.
-- 두 탭 모두 미리보기·저장 Blob에만 적용하고 `exportKey`에 curves·mixer를 포함한다. Reset tab은 현재 탭, Reset all은 전체를 초기화한다.
-- 탭은 7열 한 줄로 유지한다. 390px에서 오버플로가 없음을 E2E로 확인했다.
+- Selective Color는 9개 범위(Reds/Yellows/Greens/Cyans/Blues/Magentas/Whites/Neutrals/Blacks)와 CMYK 잉크, Relative/Absolute 모드로 구현한다. Photoshop의 Lab 판정 대신 hue 거리 70°와 luma·채도 가중으로 근사한다.
+- Parametric Curves는 Highlights/Lights/Darks/Shadows 4슬라이더로 5개 앵커를 만드는 별도 모드로 두고, Points 모드와 배타적으로 적용한다.
+- 성능은 Mixer의 HSL 왕복 제거, Curve LUT 사전 합성, Detail 3행 버퍼로 해결한다. 12MP에서 mixer 277–380ms, detail 151–155ms, selective 1.6–1.8s, 전체 약 5s다.
+- 탭이 8개가 되어 4열 2행 그리드로 바꾼다. 390px에서 가로 오버플로가 없다.
 
 ### 검증
 
-| 날짜       | 검증            | 도구                                | 결과                                                                     |
-| ---------- | --------------- | ----------------------------------- | ------------------------------------------------------------------------ |
-| 2026-12-01 | 단위 테스트     | `bun test`                          | 47 pass, 0 fail                                                          |
-| 2026-12-01 | Adjustments E2E | Playwright 1440×1000, 390×844       | 7탭, curve 183→235, mixer 183→255, 추가·드래그·삭제·reset, overflow 없음 |
-| 2026-12-01 | 회귀            | refinements·flagship·share·formats  | 전부 통과, 콘솔·페이지 오류 0건                                          |
-| 2026-12-01 | 정적 검사       | typecheck, lint, format:check       | 오류 없음                                                                |
-| 2026-12-01 | 빌드            | `bun run build`                     | 성공, PWA 자산 34개, build `SBrUGCLyLnmyVYqtmjPfP`                       |
-| 2026-12-01 | 라이브 E2E      | Playwright `https://photo.hyns.dev` | 7탭, curve 183→235, mixer 183→255, 추가·드래그·삭제·reset, 오류 0        |
+| 날짜       | 검증            | 도구                               | 결과                                                                                    |
+| ---------- | --------------- | ---------------------------------- | --------------------------------------------------------------------------------------- |
+| 2026-12-01 | 단위 테스트     | `bun test`                         | 54 pass, 0 fail                                                                         |
+| 2026-12-01 | Adjustments E2E | Playwright 1440×1000, 390×844      | 8탭, points/parametric 183→235, mixer 183→255, selective 220→0, reset, overflow 없음    |
+| 2026-12-01 | 색보정 벤치마크 | Bun 12MP 4000×3000                 | mixer 277–380ms, detail 151–155ms(추가 메모리 약 192KB), selective 1.6–1.8s, 전체 약 5s |
+| 2026-12-01 | 회귀            | refinements·flagship·share·formats | 전부 통과, 콘솔·페이지 오류 0건                                                         |
+| 2026-12-01 | 정적 검사       | typecheck, lint, format:check      | 오류 없음                                                                               |
+| 2026-12-01 | 빌드            | `bun run build`                    | 대기                                                                                    |
 
-- Curves: RGB Point 4를 올려 183,181,179 → 235,232,229. Red 채널만 올리면 235,181,179로 R만 변한다.
-- Mixer: Orange Luminance +100에서 183,181,179 → 255,255,255, Reset tab에서 원복.
-- 실제 iPhone Safari의 포인터 드래그 감도와 12MP Mixer·Detail 메모리는 실기기 확인이 필요하다.
-- 로컬 프로덕션 서버(`bun run start`)에서 adjustments·refinements·flagship·share·formats·PWA guide/SEO를 다시 통과했다.
+- Selective: 순수 red(220,30,30)에 Absolute Cyan +100을 적용해 (0,30,30)이 되고, Relative에서는 변화가 없다. Reset tab으로 원복한다.
+- Parametric: Darks+Lights +100에서 183,181,179 → 235,232,229, Reset tab 원복 후 Points로 전환하면 5포인트가 복귀한다.
+- Mixer: 이전 HSL 왕복 501–593ms → 현재 277–380ms. Detail: 이전 168–188ms → 151–155ms, 추가 배열 144MB → 약 192KB.
+- 12MP 전체 파이프라인은 약 5초, 900px 미리보기는 mixer 약 20ms·selective 약 90ms다.
 - 상세: `docs/memory/color-adjustments.md`, `docs/quality-assurance/scanframe.md`.
 
 ### Git·배포
 
-- `dev`에 커밋 `af0e130`을 만들고 `prod`로 fast-forward해 push했다.
-- `photo.hyns.dev`에 배포(`dpl_vtXBzcF9XM3EzMKCSNV7W3ZH1kzR`)했고, 라이브 adjustments·refinements·flagship·share·PWA guide/SEO E2E를 통과했다.
+- 빌드 후 `dev`에 커밋하고 `prod`로 fast-forward해 push한다.
+- `photo.hyns.dev`에 배포하고 라이브 adjustments E2E를 확인한다.
