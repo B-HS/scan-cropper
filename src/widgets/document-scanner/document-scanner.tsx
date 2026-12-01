@@ -9,6 +9,7 @@ import { ScanResult } from '@features/scan-result/scan-result'
 import { INITIAL_INSET_RATIO, SCAN_MODE_OPTIONS, type ExportFormat, type ScanMode } from '@shared/constants/scanner'
 import type { Point } from '@shared/lib/geometry'
 import { buildExportFileName, canvasToBlob, downloadBlob, imageToCanvas, loadImageFile, readCanvasImage } from '@shared/lib/image'
+import { IMAGE_FILE_ACCEPT } from '@shared/lib/image-format'
 import { scanImage } from '@shared/lib/scan'
 import type { LoadedImage, RgbaImage } from '@shared/types/image'
 import { Button } from '@shared/ui/button'
@@ -36,6 +37,7 @@ const signatureOf = (points: readonly Point[], mode: ScanMode) =>
 export const DocumentScanner: FC = () => {
     const fileInputRef = useRef<HTMLInputElement>(null)
     const scanIdRef = useRef(0)
+    const loadIdRef = useRef(0)
     const [source, setSource] = useState<LoadedImage | null>(null)
     const [points, setPoints] = useState<Point[]>([])
     const [mode, setMode] = useState<ScanMode>('color')
@@ -45,14 +47,34 @@ export const DocumentScanner: FC = () => {
     const [scannedSignature, setScannedSignature] = useState<string | null>(null)
     const [isProcessing, setIsProcessing] = useState(false)
     const [isDownloading, setIsDownloading] = useState(false)
+    const [isLoadingFile, setIsLoadingFile] = useState(false)
 
     const isStale = result !== null && scannedSignature !== signatureOf(points, mode)
     const idleScanLabel = isStale ? '다시 스캔' : '스캔하기'
+    const isScanBusy = isLoadingFile || isProcessing
+    const getScanButtonLabel = () => {
+        if (isLoadingFile) {
+            return '사진 준비 중'
+        }
 
-    const handlePick = () => fileInputRef.current?.click()
+        if (isProcessing) {
+            return '스캔 중'
+        }
+
+        return idleScanLabel
+    }
+    const scanButtonLabel = getScanButtonLabel()
+
+    const handlePick = () => {
+        if (isLoadingFile) {
+            return
+        }
+
+        fileInputRef.current?.click()
+    }
 
     const runScan = async (options?: { mode?: ScanMode }) => {
-        if (!source || points.length !== 4) {
+        if (!source || points.length !== 4 || isLoadingFile) {
             return
         }
 
@@ -89,16 +111,33 @@ export const DocumentScanner: FC = () => {
     }
 
     const handleFile = async (file: File) => {
+        const loadId = loadIdRef.current + 1
+        loadIdRef.current = loadId
+        scanIdRef.current += 1
+        setIsProcessing(false)
+        setIsLoadingFile(true)
+
         try {
             const loaded = await loadImageFile(file)
-            scanIdRef.current += 1
+
+            if (loadIdRef.current !== loadId) {
+                return
+            }
+
             setSource(loaded)
             setPoints(createInitialPoints(loaded.width, loaded.height))
             setResult(null)
             setScannedSignature(null)
-            setIsProcessing(false)
         } catch (error) {
+            if (loadIdRef.current !== loadId) {
+                return
+            }
+
             toast.error(error instanceof Error ? error.message : '사진을 불러오지 못했습니다.')
+        } finally {
+            if (loadIdRef.current === loadId) {
+                setIsLoadingFile(false)
+            }
         }
     }
 
@@ -112,6 +151,10 @@ export const DocumentScanner: FC = () => {
     }
 
     const handleModeChange = (nextMode: ScanMode) => {
+        if (isScanBusy) {
+            return
+        }
+
         setMode(nextMode)
 
         if (result) {
@@ -120,7 +163,7 @@ export const DocumentScanner: FC = () => {
     }
 
     const handleResetPoints = () => {
-        if (!source) {
+        if (!source || isLoadingFile) {
             return
         }
 
@@ -151,7 +194,7 @@ export const DocumentScanner: FC = () => {
             <input
                 ref={fileInputRef}
                 type='file'
-                accept='image/*'
+                accept={IMAGE_FILE_ACCEPT}
                 tabIndex={-1}
                 aria-label='사진 선택'
                 className='sr-only'
@@ -179,9 +222,9 @@ export const DocumentScanner: FC = () => {
                         <span className='hidden text-[10px] font-medium tracking-[0.16em] text-muted-foreground sm:inline'>DOCUMENT SCANNER</span>
                     </div>
                     {source && (
-                        <Button variant='outline' size='sm' onClick={handlePick}>
-                            <ImagePlus className='size-3.5' />
-                            사진 바꾸기
+                        <Button variant='outline' size='sm' onClick={handlePick} disabled={isLoadingFile}>
+                            {isLoadingFile ? <Loader2 className='size-3.5 animate-spin' /> : <ImagePlus className='size-3.5' />}
+                            {isLoadingFile ? '불러오는 중' : '사진 바꾸기'}
                         </Button>
                     )}
                 </div>
@@ -196,13 +239,13 @@ export const DocumentScanner: FC = () => {
                             <p className='mt-1.5 text-sm text-muted-foreground'>문서의 네 모서리에 핸들을 놓으면 원근이 보정됩니다.</p>
                         </div>
                         <div className='flex items-center gap-2'>
-                            <Button variant='ghost' size='sm' onClick={handleResetPoints}>
+                            <Button variant='ghost' size='sm' onClick={handleResetPoints} disabled={isLoadingFile}>
                                 <RotateCcw className='size-3.5' />
                                 초기화
                             </Button>
-                            <Button aria-busy={isProcessing} className='min-w-32' onClick={() => void runScan()} disabled={isProcessing}>
-                                {isProcessing ? <Loader2 className='size-4 animate-spin' /> : <ScanLine className='size-4' />}
-                                {isProcessing ? '스캔 중' : idleScanLabel}
+                            <Button aria-busy={isScanBusy} className='min-w-32' onClick={() => void runScan()} disabled={isScanBusy}>
+                                {isScanBusy ? <Loader2 className='size-4 animate-spin' /> : <ScanLine className='size-4' />}
+                                {scanButtonLabel}
                             </Button>
                         </div>
                     </div>
@@ -223,7 +266,7 @@ export const DocumentScanner: FC = () => {
                                         value={mode}
                                         onChange={handleModeChange}
                                         ariaLabel='스캔 보정 모드'
-                                        disabled={isProcessing}
+                                        disabled={isScanBusy}
                                     />
                                 </div>
                             </div>
@@ -250,6 +293,7 @@ export const DocumentScanner: FC = () => {
                             mode={resultMode}
                             format={format}
                             isProcessing={isProcessing}
+                            isSourceLoading={isLoadingFile}
                             isDownloading={isDownloading}
                             isStale={isStale}
                             onScan={() => void runScan()}
@@ -306,7 +350,7 @@ export const DocumentScanner: FC = () => {
                                 </li>
                             </ul>
                         </section>
-                        <PhotoDropzone onFile={(file) => void handleFile(file)} onPick={handlePick} />
+                        <PhotoDropzone onFile={(file) => void handleFile(file)} onPick={handlePick} isLoading={isLoadingFile} />
                     </div>
                 </main>
             )}

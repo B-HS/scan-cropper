@@ -1,14 +1,16 @@
 'use client'
 
 import { useRef, useState, type DragEvent, type FC } from 'react'
-import { Upload } from 'lucide-react'
+import { Loader2, Upload } from 'lucide-react'
 import { MAX_UPLOAD_MB } from '@shared/constants/scanner'
+import { IMAGE_FORMATS_LABEL } from '@shared/lib/image-format'
 import { cn } from '@shared/lib/utils'
 import { Button } from '@shared/ui/button'
 
 type PhotoDropzoneProps = {
     onFile: (file: File) => void
     onPick: () => void
+    isLoading: boolean
 }
 
 const CORNER_CLASSES = [
@@ -18,18 +20,28 @@ const CORNER_CLASSES = [
     'bottom-4 left-4 rounded-bl-lg border-b-2 border-l-2',
 ]
 
-export const PhotoDropzone: FC<PhotoDropzoneProps> = ({ onFile, onPick }) => {
+export const PhotoDropzone: FC<PhotoDropzoneProps> = ({ onFile, onPick, isLoading }) => {
     const dragDepthRef = useRef(0)
     const [isDragging, setIsDragging] = useState(false)
 
     const handleDragEnter = (event: DragEvent<HTMLDivElement>) => {
         event.preventDefault()
+
+        if (isLoading) {
+            return
+        }
+
         dragDepthRef.current += 1
         setIsDragging(true)
     }
 
     const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
         event.preventDefault()
+
+        if (isLoading) {
+            return
+        }
+
         dragDepthRef.current = Math.max(0, dragDepthRef.current - 1)
 
         if (dragDepthRef.current === 0) {
@@ -39,13 +51,17 @@ export const PhotoDropzone: FC<PhotoDropzoneProps> = ({ onFile, onPick }) => {
 
     const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
         event.preventDefault()
-        event.dataTransfer.dropEffect = 'copy'
+        event.dataTransfer.dropEffect = isLoading ? 'none' : 'copy'
     }
 
     const handleDrop = (event: DragEvent<HTMLDivElement>) => {
         event.preventDefault()
         dragDepthRef.current = 0
         setIsDragging(false)
+
+        if (isLoading) {
+            return
+        }
 
         const file = event.dataTransfer.files.item(0)
 
@@ -56,6 +72,7 @@ export const PhotoDropzone: FC<PhotoDropzoneProps> = ({ onFile, onPick }) => {
 
     return (
         <div
+            aria-busy={isLoading}
             onDragEnter={handleDragEnter}
             onDragLeave={handleDragLeave}
             onDragOver={handleDragOver}
@@ -75,16 +92,22 @@ export const PhotoDropzone: FC<PhotoDropzoneProps> = ({ onFile, onPick }) => {
                 <div className='relative grid size-20 place-items-center'>
                     <span aria-hidden='true' className='absolute inset-2 rounded-full bg-scan/15 blur-2xl' />
                     <span className='relative grid size-16 place-items-center rounded-2xl border border-scan/20 bg-card text-scan shadow-sm'>
-                        <Upload className='size-6' />
+                        {isLoading ? <Loader2 className='size-6 animate-spin' /> : <Upload className='size-6' />}
                     </span>
                 </div>
-                <p className='mt-6 text-lg font-semibold tracking-tight'>스캔할 사진을 올려 주세요</p>
-                <p className='mt-1.5 text-sm leading-6 text-muted-foreground'>여기로 끌어다 놓거나 버튼을 눌러 선택하세요.</p>
-                <Button className='mt-6' size='lg' onClick={onPick}>
-                    <Upload className='size-4' />
-                    사진 선택
+                <p className='mt-6 text-lg font-semibold tracking-tight'>{isLoading ? '사진을 준비하는 중입니다' : '스캔할 사진을 올려 주세요'}</p>
+                <p className='mt-1.5 text-sm leading-6 text-muted-foreground'>
+                    {isLoading ? 'HEIC·TIFF는 변환에 잠시 걸릴 수 있습니다.' : '여기로 끌어다 놓거나 버튼을 눌러 선택하세요.'}
+                </p>
+                <Button className='mt-6' size='lg' onClick={onPick} disabled={isLoading}>
+                    {isLoading ? <Loader2 className='size-4 animate-spin' /> : <Upload className='size-4' />}
+                    {isLoading ? '사진 준비 중' : '사진 선택'}
                 </Button>
-                <p className='mt-5 text-[11px] tracking-wide text-muted-foreground'>JPG · PNG · WEBP · 최대 {MAX_UPLOAD_MB}MB</p>
+                <p className='mt-5 text-center text-[11px] leading-5 tracking-wide text-muted-foreground'>
+                    {IMAGE_FORMATS_LABEL}
+                    <span className='mx-1 text-muted-foreground/60'>·</span>
+                    <span className='whitespace-nowrap'>최대 {MAX_UPLOAD_MB}MB</span>
+                </p>
             </div>
         </div>
     )

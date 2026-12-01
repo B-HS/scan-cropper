@@ -12,6 +12,7 @@ type ScanResultProps = {
     mode: ScanMode
     format: ExportFormat
     isProcessing: boolean
+    isSourceLoading: boolean
     isDownloading: boolean
     isStale: boolean
     onScan: () => void
@@ -24,6 +25,7 @@ export const ScanResult: FC<ScanResultProps> = ({
     mode,
     format,
     isProcessing,
+    isSourceLoading,
     isDownloading,
     isStale,
     onScan,
@@ -87,7 +89,7 @@ export const ScanResult: FC<ScanResultProps> = ({
                                 꼭짓점을 문서 모서리에 맞춘 뒤 스캔하기를 눌러 주세요.
                             </p>
                         </div>
-                        <Button variant='outline' size='sm' onClick={onScan} disabled={isProcessing}>
+                        <Button variant='outline' size='sm' onClick={onScan} disabled={isProcessing || isSourceLoading}>
                             <ScanLine className='size-3.5' />
                             스캔하기
                         </Button>
