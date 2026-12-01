@@ -6,46 +6,7 @@ Bun + Next.js 기반 문서 스캐너. 사진을 올리고 네 꼭짓점을 드�
 
 초기 구현 기록은 [2026-12-01-initial-scanner.md](./history/2026-12-01-initial-scanner.md)에 있다.
 
-## 포맷 지원 확장 (2026-12-01)
-
-### 체크리스트
-
-- [x] 포맷별 디코더 전략과 패키지·번들 호환성 조사
-- [x] 네이티브 디코딩 우선 + HEIC/TIFF 폴백 파이프라인 구현
-- [x] 파일 검증·accept 목록·UI 문구·로딩 상태·문서 업데이트
-- [x] 포맷 감지 단위 테스트와 8개 포맷 실제 업로드 검증
-- [x] 타입체크·린트·테스트·프로덕션 빌드 및 후속 커밋
-
-### 결정
-
-- 네이티브 `<img>` 디코딩을 먼저 시도하고, 실패한 HEIC/HEIF는 `heic2any`로 JPEG(품질 0.95)을 만들어 다시 로드한다. TIFF는 `utif`로 RGBA를 디코딩한다.
-- AVIF·WEBP·GIF·BMP·ICO·JPG·PNG는 브라우저 네이티브 디코더를 쓴다. AVIF 폴백 wasm은 약 8MB라 넣지 않고, 브라우저 지원에 의존한다.
-- HEIC/TIFF 디코더는 동적 import로 분리해 초기 페이지 번들에서 제외한다.
-- SVG는 캔버스 보안과 문서 스캔 용도에 맞지 않아 제외한다. JPEG XL·JPEG 2000·RAW·PSD·PDF는 전용 디코더를 넣지 않는다.
-- 파일 로드에는 `loadId` 가드를, 로드 시작 시에는 진행 중인 스캔 무효화를 넣어 이전 결과가 새 파일을 덮어쓰지 않게 한다.
-- TIFF 폴백은 가장 큰 IFD의 첫 페이지를 사용하고 4000만 화소에서 제한한다. 방향 태그는 폴백에서 적용하지 않는다.
-- HEIC 폴백은 내부 libheif(LGPL)를 포함하므로 배포 시 라이선스 고지 정책을 확인해야 한다.
-
-### 검증
-
-| 날짜       | 검증               | 명령 또는 도구             | 결과                                               |
-| ---------- | ------------------ | -------------------------- | -------------------------------------------------- |
-| 2026-12-01 | 단위 테스트        | `bun test`                 | 21 pass, 0 fail                                    |
-| 2026-12-01 | 타입 검사          | `bun run typecheck`        | 오류 없음                                          |
-| 2026-12-01 | 린트               | `bun run lint`             | 오류·경고 없음                                     |
-| 2026-12-01 | 빌드               | `bun run build`            | 정적 라우트 4개 생성, 성공                         |
-| 2026-12-01 | 포맷 업로드 E2E    | Playwright 1.65.1 + Chrome | JPG·PNG·WEBP·AVIF·BMP·GIF·TIFF·HEIC 통과           |
-| 2026-12-01 | HEIC 전체 흐름 E2E | Playwright + Chrome        | 609×838 스캔, PNG/JPG 다운로드, 오류·외부 요청 0건 |
-| 2026-12-01 | 모바일             | Playwright 390×844         | HEIC 로드, 가로 스크롤 없음                        |
-
-- HEIC 첫 로드 약 316ms(1.3MB 디코더 청크 포함), TIFF 5.5MB 폴백 약 232ms(150ms UI 대기 포함).
-- HEIC/TIFF 디코더 청크는 초기 페이지가 아니라 해당 파일 업로드 시 요청되는 것을 확인.
-- 상세: `docs/memory/image-decoding.md`, `docs/quality-assurance/scanframe.md`.
-
-### Git
-
-- 포맷 확장 변경을 후속 커밋으로 기록했다.
-- 원격 저장소가 없어 push는 수행하지 않았다.
+초기 포맷 확장(HEIC/TIFF) 기록은 [2026-12-01-format-expansion.md](./history/2026-12-01-format-expansion.md)에 있다.
 
 ## i18n·저장 패널·확대경·엣지 디자인 (2026-12-01)
 
@@ -271,3 +232,42 @@ Bun + Next.js 기반 문서 스캐너. 사진을 올리고 네 꼭짓점을 드�
 
 - `dev`에 성능·PWA 안내 커밋 `f698bac`을 만들고 `prod`로 fast-forward한 뒤 push했다.
 - `photo.hyns.dev` 프로덕션 배포에 반영했고, 라이브 PWA/SEO·guide·flagship E2E도 통과했다. 최종 커밋 `f698bac`, 배포 `dpl_ERxpxqNvewezkPNHRm8vVSQgqBao`.
+
+## 모바일 사진 앱 저장 (2026-12-01)
+
+### 체크리스트
+
+- [x] Web Share API 파일 공유 감지와 모바일/데스크톱 분기
+- [x] 모바일 주 버튼 `Save to Photos`, 보조 `Download file`; 데스크톱 `Share` 보조 버튼
+- [x] 공유 취소 `AbortError` 무시, 실패 토스트, PWA 안내 페이지 저장 섹션
+- [x] EN/KO/JA 문구와 `errors.shareFailed`
+- [x] `useSyncExternalStore` 기반 capability 감지로 setState-in-effect 제거
+- [x] mocked Web Share E2E, flagship·refinements·PWA guide·PWA/SEO 회귀
+- [x] 타입·린트·포맷·단위 테스트·프로덕션 빌드
+- [ ] 커밋·push·배포·라이브 확인
+
+### 결정
+
+- 웹/PWA는 사진 라이브러리에 직접 쓸 수 없다. Web Share API로 시스템 공유 시트를 띄우고 사용자가 `사진에 저장`을 선택하는 방식이 표준 경로다.
+- 모바일에서 공유가 지원되면 주 버튼을 `Save to Photos`로 바꾸고 `Download file`을 보조로 둔다. 데스크톱은 기존 Download를 주 버튼으로 유지하고 공유 지원 시 `Share` 보조 버튼을 둔다.
+- `navigator.canShare({ files })`가 false이거나 API가 없으면 기존 Download 경로로 fallback한다.
+- 공유 취소는 오류가 아니므로 토스트를 띄우지 않는다. 공유 성공 토스트도 띄우지 않는다. 웹은 사용자가 실제로 사진 앱에 저장했는지 알 수 없다.
+- capability 감지는 `useSyncExternalStore`로 서버 스냅샷을 false로 두고 클라이언트에서 한 번만 계산해 캐시한다. effect 안의 동기 setState를 피한다.
+- PWA 안내 페이지에 `Saving to Photos` 섹션을 추가해 웹의 제약과 공유 시트 사용법을 설명한다.
+
+### 검증
+
+| 날짜       | 검증      | 도구                                      | 결과                                                                    |
+| ---------- | --------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+| 2026-12-01 | Share E2E | Playwright `addInitScript` Web Share 모킹 | 데스크톱 `Share`·모바일 `Save to Photos`가 2MB PNG를 공유, 다운로드 0건 |
+| 2026-12-01 | 회귀      | flagship·refinements·PWA guide·PWA/SEO    | 전부 통과, 콘솔·페이지 오류 0건                                         |
+| 2026-12-01 | 단위·정적 | `bun test`, typecheck, lint, format       | 35 pass, 오류 없음                                                      |
+| 2026-12-01 | 빌드      | `bun run build`                           | 성공, PWA 자산 34개                                                     |
+
+- 실제 iPhone Safari의 공유 시트와 `사진에 저장`은 실기기에서 확인해야 한다. 자동 E2E는 Web Share API 호출과 파일 전달만 검증한다.
+- 상세: `docs/memory/mobile-saving.md`, `docs/quality-assurance/scanframe.md`.
+
+### Git·배포
+
+- `dev`에 모바일 저장 커밋을 만들고 `prod`로 fast-forward한 뒤 push한다.
+- `photo.hyns.dev`에 배포하고 라이브 share E2E를 확인한다.

@@ -136,8 +136,10 @@ export const PwaGuide: FC = () => {
                     </div>
                 </section>
 
-                <div className='border-t border-border px-4 py-6 sm:px-6 lg:px-8'>
-                    <p className='text-[10px] leading-5 text-muted-foreground'>{t('pwa.note')}</p>
+                <div className='border-t border-border px-4 py-8 sm:px-6 lg:px-8'>
+                    <h2 className='text-sm font-medium'>{t('pwa.photos.title')}</h2>
+                    <p className='mt-2 max-w-[70ch] text-[11px] leading-5 text-muted-foreground'>{t('pwa.photos.body')}</p>
+                    <p className='mt-4 text-[10px] leading-5 text-muted-foreground'>{t('pwa.note')}</p>
                     <a
                         href={LOCALE_PATH[locale]}
                         className='mt-4 inline-flex items-center gap-1.5 text-[10px] tracking-[0.08em] text-muted-foreground uppercase transition-colors hover:text-foreground'>

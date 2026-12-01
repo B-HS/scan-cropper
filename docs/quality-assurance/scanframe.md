@@ -2,21 +2,22 @@
 
 ## 실행한 검증
 
-| 날짜       | 검증            | 명령 또는 도구                        | 결과                                |
-| ---------- | --------------- | ------------------------------------- | ----------------------------------- |
-| 2026-12-01 | 단위 테스트     | `bun test`                            | 35 pass, 0 fail                     |
-| 2026-12-01 | 타입 검사       | `bun run typecheck`                   | 오류 없음                           |
-| 2026-12-01 | 린트            | `bun run lint`                        | 오류·경고 없음                      |
-| 2026-12-01 | 포맷            | `bun run format:check`                | 통과                                |
-| 2026-12-01 | 프로덕션 빌드   | `bun run build`                       | `/pwa` 라우트, PWA 자산 34개        |
-| 2026-12-01 | 브라우저 E2E    | Playwright 1.65.1 + Chrome, 1440×1000 | 통과                                |
-| 2026-12-01 | UI 회귀 E2E     | Playwright 1920×1080, 390×844         | 통과                                |
-| 2026-12-01 | PWA/SEO E2E     | Playwright + fetch                    | 통과                                |
-| 2026-12-01 | PWA guide E2E   | Playwright `/pwa` 3개 로케일          | 통과                                |
-| 2026-12-01 | 성능 E2E        | Playwright 드래그 80 step             | desktop 1720ms, mobile 1524ms       |
-| 2026-12-01 | 오프라인 E2E    | Playwright `context.setOffline(true)` | PNG 스캔·PWA guide 렌더 성공        |
-| 2026-12-01 | 모바일 레이아웃 | Playwright 390×844                    | 가로 스크롤 없음                    |
-| 2026-12-01 | 라이브 E2E      | Playwright `https://photo.hyns.dev`   | 오프라인 scan+guide, HEIC·저장 유지 |
+| 날짜       | 검증            | 명령 또는 도구                        | 결과                                               |
+| ---------- | --------------- | ------------------------------------- | -------------------------------------------------- |
+| 2026-12-01 | 단위 테스트     | `bun test`                            | 35 pass, 0 fail                                    |
+| 2026-12-01 | 타입 검사       | `bun run typecheck`                   | 오류 없음                                          |
+| 2026-12-01 | 린트            | `bun run lint`                        | 오류·경고 없음                                     |
+| 2026-12-01 | 포맷            | `bun run format:check`                | 통과                                               |
+| 2026-12-01 | 프로덕션 빌드   | `bun run build`                       | `/pwa` 라우트, PWA 자산 34개                       |
+| 2026-12-01 | 브라우저 E2E    | Playwright 1.65.1 + Chrome, 1440×1000 | 통과                                               |
+| 2026-12-01 | UI 회귀 E2E     | Playwright 1920×1080, 390×844         | 통과                                               |
+| 2026-12-01 | PWA/SEO E2E     | Playwright + fetch                    | 통과                                               |
+| 2026-12-01 | PWA guide E2E   | Playwright `/pwa` 3개 로케일          | 통과                                               |
+| 2026-12-01 | 성능 E2E        | Playwright 드래그 80 step             | desktop 1720ms, mobile 1524ms                      |
+| 2026-12-01 | 오프라인 E2E    | Playwright `context.setOffline(true)` | PNG 스캔·PWA guide 렌더 성공                       |
+| 2026-12-01 | 모바일 레이아웃 | Playwright 390×844                    | 가로 스크롤 없음                                   |
+| 2026-12-01 | 라이브 E2E      | Playwright `https://photo.hyns.dev`   | 오프라인 scan+guide, HEIC·저장 유지                |
+| 2026-12-01 | Share E2E       | Playwright Web Share 모킹             | 데스크톱 Share·모바일 Save to Photos, 다운로드 0건 |
 
 ### 브라우저 E2E 상세
 
@@ -68,6 +69,15 @@
 - Vercel `photo.hyns.dev`에서 `/`, `/ko`, `/ja`, `/pwa`, `/ko/pwa`, `/ja/pwa`, SW·manifest·sitemap·robots·OG·icons·analytics 스크립트 200.
 - 라이브 `test-pwa-seo-live`: 오프라인 홈 스캔·오프라인 PWA guide·오류 0. 라이브 `test-pwa-guide-live`: sitemap 6·install card 3·모바일 overflow 없음·desktop 1671ms·mobile 1513ms. 라이브 `test-flagship-live`: HEIC 609×838·저장 400×291 7.6KB·EN/KO/JA·외부 요청 0.
 
+### 2026-12-01 모바일 사진 앱 저장
+
+- iOS의 `a[download]`는 파일 앱으로 내려가므로, Web Share API 파일 공유로 시스템 공유 시트를 띄운다.
+- `test-share.ts`가 `navigator.canShare`/`navigator.share`를 모킹해 데스크톱 `Share`, 모바일 `Save to Photos`가 `sample-photo-scan.png`(image/png, 약 2MB)를 공유하는지 확인했다. 다운로드 이벤트는 0건.
+- 모바일에서는 주 버튼 `Save to Photos`, 보조 `Download file`; 데스크톱은 주 `Download PNG` 유지 + 보조 `Share`.
+- 공유 취소는 `AbortError`로 조용히 끝내고, 공유 실패만 토스트로 알린다. 공유 성공 토스트는 띄우지 않는다.
+- PWA 안내 페이지에 `Saving to Photos` 섹션을 추가했다.
+- 실제 iOS 공유 시트와 `사진에 저장`은 실기기에서 확인해야 한다.
+
 ### 성능 참고
 
 Bun 1.4.5, 개발 기기에서 2400×3200 입력(7.68MP)을 2241×2920 결과로 변환했을 때의 측정값이다. 브라우저 JIT과 기기 성능에 따라 달라질 수 있다.
@@ -94,6 +104,10 @@ Bun 1.4.5, 개발 기기에서 2400×3200 입력(7.68MP)을 2241×2920 결과로
 | Vercel SW immutable      | Vercel 배포에서 오프라인 reload                             | immutable 경로 캐시 누락 가능                           | HTML 파싱과 immutable 변형 캐시로 보강했지만 라이브 오프라인 E2E는 배포 후 확인   | 배포 직후                      |
 | PWA guide 번역           | KO/JA 설치 안내                                             | 원어민 표현·브라우저 용어 차이                          | 직접 번역했고 원어민 리뷰를 거치지 않았다                                         | 배포 전                        |
 | PWA guide 스크린샷       | KO/JA PWA 페이지                                            | 영어 화면 스크린샷을 공유한다                           | 모바일 홈 한 장만 사용했다                                                        | 다국어 캠페인을 할 때          |
+| 실제 iOS 공유 시트       | iPhone Safari에서 Save to Photos                            | 공유 시트 항목·사진 저장 동작 차이                      | Web Share API를 모킹했다                                                          | 배포 후 실기기                 |
+| Android 공유 대상        | Android Chrome에서 Save to Photos                           | Photos/Files 앱 선택 차이                               | 모바일 Chrome 뷰포트에서 모킹했다                                                 | 배포 후 실기기                 |
+| PWA standalone 공유      | 홈 화면 앱에서 공유                                         | standalone 공유 시트 동작 차이                          | 브라우저 탭에서만 모킹했다                                                        | iOS PWA 설치 후                |
+| 공유 파일 크기           | 매우 큰 PNG 공유                                            | 대상 앱의 파일 크기 제한                                | 약 2MB 샘플만 테스트했다                                                          | 큰 스캔 제보가 있을 때         |
 | 대형 PNG 출력 인코딩     | 1200만 화소 결과를 PNG로 저장                               | 메인 스레드가 잠시 멈출 수 있다                         | Web Worker 인코딩은 초기 범위에서 제외했다                                        | 대형 스캔 지연 제보가 있을 때  |
 | 저장 설정 영속화         | 새로고침 후 저장 옵션                                       | 해상도·회전 등이 초기화된다                             | 현재 세션 상태로 유지하도록 설계했다                                              | 사용자 요구가 있을 때          |
 | 홈 이동 확인 기준        | 사진 로드 후 편집 없이 워드마크 클릭                        | 편집 내용이 없어도 손실 확인 모달이 뜬다                | 수정 사항을 꼭짓점·결과 변경으로 세분화하지 않고 로드된 사진 전체를 작업으로 본다 | 세분화 요구가 있을 때          |
@@ -128,3 +142,6 @@ Bun 1.4.5, 개발 기기에서 2400×3200 입력(7.68MP)을 2241×2920 결과로
 - iPhone Safari 실기기에서 3× 루페 체감 성능은 아직 자동 측정하지 못했다. 두 캔버스·rAF 구조로 전체 이미지 재그리기를 제거했지만 실제 기기 확인이 필요하다.
 - PWA 설치 프롬프트와 홈 화면 아이콘 동작은 iOS·Android 브라우저 버전에 따라 다르다. 안내 페이지 문구와 실제 동작을 배포 후 확인해야 한다.
 - Vercel의 `immutable` 경로는 SW가 HTML 파싱과 변형 URL로 보강했고, `photo.hyns.dev` 라이브 오프라인 reload E2E도 통과했다.
+- 웹/PWA는 사진 라이브러리에 직접 쓸 수 없다. `Save to Photos`는 시스템 공유 시트를 열고 사용자가 `사진에 저장`을 선택해야 한다.
+- 실제 iPhone Safari·홈 화면 앱과 Android의 공유 시트 항목 이름은 OS/브라우저 버전에 따라 다를 수 있다. 실기기 확인이 남아 있다.
+- 공유 시트를 취소하면 아무 일도 일어나지 않으며, 공유 실패 시 `Download file`로 대체해야 한다.

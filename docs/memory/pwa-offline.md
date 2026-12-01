@@ -31,6 +31,7 @@
 - 각 페이지는 self-canonical, hreflang(en/ko/ja/x-default), 고유 title/description을 가진다. sitemap에는 6 URL이 들어간다.
 - 홈 히어로의 `Install app` 링크와 PWA 페이지의 `Open the scanner`/`Back to the scanner` 링크로 연결한다. 사이트 footer는 만들지 않는다.
 - PWA 페이지는 `screenshots/home-mobile.png`를 사용하고, `next/image`에 `unoptimized`를 줘서 SW가 직접 캐시한 원본을 쓴다.
+- PWA 페이지 하단에 `Saving to Photos` 섹션을 두어 모바일 저장이 시스템 공유 시트를 거친다는 점을 설명한다.
 - 서비스 워커 `CORE_PAGES`에 `/pwa`, `/ko/pwa`, `/ja/pwa`를 포함해 오프라인에서도 안내 페이지가 열린다.
 
 ## 자산 생성

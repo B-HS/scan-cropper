@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type ChangeEvent, type FC } from 'react'
-import { ChevronDown, Download, FlipHorizontal2, FlipVertical2, Loader2, RotateCcw, ScanLine } from 'lucide-react'
+import { ChevronDown, Download, FlipHorizontal2, FlipVertical2, Loader2, RotateCcw, ScanLine, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { EXPORT_FORMAT_OPTIONS, type ExportFormat, type ScanMode } from '@shared/constants/scanner'
 import { SCAN_MODE_KEY } from '@shared/i18n/scan-mode-keys'
@@ -10,6 +10,8 @@ import { drawTransformedImage, fitToWidth, getPreviewSize, getRotatedSize, type 
 import { formatFileSize } from '@shared/lib/file-size'
 import { buildDefaultExportBase, buildExportFileName, canvasToBlob, downloadBlob, imageToCanvas } from '@shared/lib/image'
 import { clamp } from '@shared/lib/math'
+import { shareImage } from '@shared/lib/share-image'
+import { useShareCapability } from '@shared/lib/use-share-capability'
 import { cn } from '@shared/lib/utils'
 import type { RgbaImage } from '@shared/types/image'
 import { Button } from '@shared/ui/button'
@@ -78,6 +80,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
     const [customWidth, setCustomWidth] = useState('')
     const [fileNameState, setFileNameState] = useState({ source: sourceFileName, value: '' })
     const [exportState, setExportState] = useState<ExportState | null>(null)
+    const shareCapability = useShareCapability()
 
     const fileName = fileNameState.source === sourceFileName ? fileNameState.value : ''
     const exportKey = result ? `${resultVersion}|${format}|${quality}|${resolution}|${rotation}|${flipX}|${flipY}|${customWidth}` : null
@@ -95,6 +98,8 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
     const formatLabel = format === 'png' ? 'PNG' : 'JPG'
     const hasAdvanced = rotation !== 0 || flipX || flipY || customWidth.trim() !== '' || fileName.trim() !== ''
     const isDownloadDisabled = !exportBlob || isExporting || isProcessing || isSourceLoading
+    const isShareAvailable = shareCapability.supported
+    const isMobileShare = isShareAvailable && shareCapability.mobile
     const estimatedLabel = isExporting ? t('save.calculating') : estimatedBytes === null ? '—' : formatFileSize(estimatedBytes, locale)
 
     const handleResolutionChange = (next: ResolutionPreset) => {
@@ -126,6 +131,24 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
         const outputFileName = buildExportFileName(effectiveBase, format)
         downloadBlob(exportBlob, outputFileName)
         toast.success(t('toast.saved'), { description: outputFileName })
+    }
+
+    const handleShare = async () => {
+        if (!exportBlob || isDownloadDisabled) {
+            return
+        }
+
+        const outputFileName = buildExportFileName(effectiveBase, format)
+
+        try {
+            await shareImage(exportBlob, outputFileName, format, t('save.shareTitle'))
+        } catch (error) {
+            if (error instanceof Error && error.name === 'AbortError') {
+                return
+            }
+
+            toast.error(t('errors.shareFailed'))
+        }
     }
 
     useEffect(() => {
@@ -335,11 +358,38 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
 
                     {hasExportError && <p className='text-[10px] leading-4 text-scan'>{t('errors.saveFailed')}</p>}
 
-                    <Button size='lg' className='w-full' onClick={handleDownload} disabled={isDownloadDisabled}>
-                        {isExporting ? <Loader2 className='size-3.5 animate-spin' /> : <Download className='size-3.5' />}
-                        {t('save.download', { format: formatLabel })}
-                    </Button>
-                    <p className='text-center text-[9px] leading-4 text-muted-foreground'>{t('save.localNote')}</p>
+                    {isMobileShare ? (
+                        <>
+                            <Button size='lg' className='w-full' onClick={() => void handleShare()} disabled={isDownloadDisabled}>
+                                {isExporting ? <Loader2 className='size-3.5 animate-spin' /> : <Share2 className='size-3.5' />}
+                                {t('save.saveToPhotos')}
+                            </Button>
+                            <Button variant='outline' size='lg' className='w-full' onClick={handleDownload} disabled={isDownloadDisabled}>
+                                <Download className='size-3.5' />
+                                {t('save.downloadFile')}
+                            </Button>
+                            <p className='text-center text-[9px] leading-4 text-muted-foreground'>{t('save.shareHint')}</p>
+                        </>
+                    ) : (
+                        <>
+                            <Button size='lg' className='w-full' onClick={handleDownload} disabled={isDownloadDisabled}>
+                                {isExporting ? <Loader2 className='size-3.5 animate-spin' /> : <Download className='size-3.5' />}
+                                {t('save.download', { format: formatLabel })}
+                            </Button>
+                            {isShareAvailable && (
+                                <Button
+                                    variant='outline'
+                                    size='sm'
+                                    className='w-full'
+                                    onClick={() => void handleShare()}
+                                    disabled={isDownloadDisabled}>
+                                    <Share2 className='size-3.5' />
+                                    {t('save.share')}
+                                </Button>
+                            )}
+                            <p className='text-center text-[9px] leading-4 text-muted-foreground'>{t('save.localNote')}</p>
+                        </>
+                    )}
 
                     <details className='group border-t border-border pt-2'>
                         <summary className='flex cursor-pointer list-none items-center justify-between py-1 text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase [&::-webkit-details-marker]:hidden'>

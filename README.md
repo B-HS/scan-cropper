@@ -19,6 +19,7 @@ Drop a photo, drag a handle to each corner of the page, and scan. The four-point
 - **Four-point scan** — drag four corners with a 3× loupe, fine-tune with the arrow keys, then correct perspective into a flat scan
 - **Color, gray and B&W** — adaptive thresholding for paper and text, with color and grayscale modes for everything else
 - **Save control** — original/75/50/25% resolution, custom width, PNG or JPG, JPG quality, exact encoded size, output preview, rotation, flip and file name
+- **Mobile save** — on iPhone and Android, Save to Photos opens the system share sheet; choose Save Image/Photos for the photo library, or Download file for Files. A web app cannot write to the photo library silently
 - **Wide format support** — JPEG, PNG, WebP, AVIF, HEIC/HEIF, TIFF, GIF, BMP, ICO, SVG, TGA, PNM, QOI and HDR; JPEG XL and JPEG 2000 when the browser can decode them
 - **Private by design** — no upload endpoint and no cloud processing; the app installs as a PWA, keeps working offline after the first visit, and includes an install guide for iPhone, Android and desktop
 - **Three languages** — English, Korean and Japanese with locale URLs, canonical links, hreflang and localized metadata
