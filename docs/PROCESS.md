@@ -257,10 +257,12 @@ Curves·Color Mixer 기록은 [2026-12-01-curves-color-mixer.md](./history/2026-
 
 ### 검증
 
-| 날짜       | 검증   | 도구                 | 결과                                                                                  |
-| ---------- | ------ | -------------------- | ------------------------------------------------------------------------------------- |
-| 2026-12-01 | UI E2E | Playwright 1920×1080 | heroX 185, feature row frame+1, 첫 특징 텍스트 frame+25, dropzone label +24, 오류 0건 |
+| 날짜       | 검증       | 도구                                | 결과                                                                                  |
+| ---------- | ---------- | ----------------------------------- | ------------------------------------------------------------------------------------- |
+| 2026-12-01 | UI E2E     | Playwright 1920×1080                | heroX 185, feature row frame+1, 첫 특징 텍스트 frame+25, dropzone label +24, 오류 0건 |
+| 2026-12-01 | 라이브 E2E | Playwright `https://photo.hyns.dev` | refinements·flagship·PWA/SEO 통과, 오류 0건                                           |
 
 ### Git·배포
 
-- 히어로 정리 커밋을 만들고 `prod`로 fast-forward해 push한 뒤 배포한다.
+- `dev`에 커밋 `12b9d96`을 만들고 `prod`로 fast-forward해 push했다.
+- `photo.hyns.dev`에 배포(`dpl_8q6rghTSquqwJw9oCFYyJvVNpxH1`)했고, 라이브 refinements·flagship·PWA/SEO E2E를 통과했다.
