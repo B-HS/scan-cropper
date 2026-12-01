@@ -225,8 +225,7 @@ Curves·Color Mixer 기록은 [2026-12-01-curves-color-mixer.md](./history/2026-
 | 2026-12-01 | Share E2E    | Playwright `addInitScript` Web Share 모킹 | 데스크톱 `Share`·모바일 `Save to Photos`가 2MB PNG를 공유, 다운로드 0건 |
 | 2026-12-01 | 회귀         | flagship·refinements·PWA guide·PWA/SEO    | 전부 통과, 콘솔·페이지 오류 0건                                         |
 | 2026-12-01 | 단위·정적    | `bun test`, typecheck, lint, format       | 35 pass, 오류 없음                                                      |
-| 2026-12-01 | 빌드         | `bun run build`                           | 성공, PWA 자산 34개, build `SBrUGCLyLnmyVYqtmjPfP`                      |
-| 2026-12-01 | 라이브 E2E   | Playwright `https://photo.hyns.dev`       | 7탭, curve 183→235, mixer 183→255, 추가·드래그·삭제·reset, 오류 0       |
+| 2026-12-01 | 빌드         | `bun run build`                           | 성공, PWA 자산 34개                                                     |
 | 2026-12-01 | 라이브 Share | `test-share-live.ts`                      | 데스크톱 Share·모바일 Save to Photos 2MB PNG, 다운로드 0건              |
 
 - 실제 iPhone Safari의 공유 시트와 `사진에 저장`은 실기기에서 확인해야 한다. 자동 E2E는 Web Share API 호출과 파일 전달만 검증한다.
@@ -248,7 +247,7 @@ Curves·Color Mixer 기록은 [2026-12-01-curves-color-mixer.md](./history/2026-
 - [x] EN/KO/JA 문구, exportKey·Reset tab/all 연동
 - [x] 54개 단위 테스트, adjustments·회귀 E2E, 12MP 벤치마크
 - [x] README·memory·QA·history 기록
-- [ ] 빌드·커밋·push·배포·라이브 확인
+- [x] 빌드·커밋·push·배포·라이브 확인
 
 ### 결정
 
@@ -259,14 +258,15 @@ Curves·Color Mixer 기록은 [2026-12-01-curves-color-mixer.md](./history/2026-
 
 ### 검증
 
-| 날짜       | 검증            | 도구                               | 결과                                                                                    |
-| ---------- | --------------- | ---------------------------------- | --------------------------------------------------------------------------------------- |
-| 2026-12-01 | 단위 테스트     | `bun test`                         | 54 pass, 0 fail                                                                         |
-| 2026-12-01 | Adjustments E2E | Playwright 1440×1000, 390×844      | 8탭, points/parametric 183→235, mixer 183→255, selective 220→0, reset, overflow 없음    |
-| 2026-12-01 | 색보정 벤치마크 | Bun 12MP 4000×3000                 | mixer 277–380ms, detail 151–155ms(추가 메모리 약 192KB), selective 1.6–1.8s, 전체 약 5s |
-| 2026-12-01 | 회귀            | refinements·flagship·share·formats | 전부 통과, 콘솔·페이지 오류 0건                                                         |
-| 2026-12-01 | 정적 검사       | typecheck, lint, format:check      | 오류 없음                                                                               |
-| 2026-12-01 | 빌드            | `bun run build`                    | 대기                                                                                    |
+| 날짜       | 검증            | 도구                                | 결과                                                                                    |
+| ---------- | --------------- | ----------------------------------- | --------------------------------------------------------------------------------------- |
+| 2026-12-01 | 단위 테스트     | `bun test`                          | 54 pass, 0 fail                                                                         |
+| 2026-12-01 | Adjustments E2E | Playwright 1440×1000, 390×844       | 8탭, points/parametric 183→235, mixer 183→255, selective 220→0, reset, overflow 없음    |
+| 2026-12-01 | 색보정 벤치마크 | Bun 12MP 4000×3000                  | mixer 277–380ms, detail 151–155ms(추가 메모리 약 192KB), selective 1.6–1.8s, 전체 약 5s |
+| 2026-12-01 | 회귀            | refinements·flagship·share·formats  | 전부 통과, 콘솔·페이지 오류 0건                                                         |
+| 2026-12-01 | 정적 검사       | typecheck, lint, format:check       | 오류 없음                                                                               |
+| 2026-12-01 | 빌드            | `bun run build`                     | 성공, PWA 자산 34개, build `S5IDcAOetvpZctClqW9BG`                                      |
+| 2026-12-01 | 라이브 E2E      | Playwright `https://photo.hyns.dev` | 8탭, parametric·selective, curve 183→235, selective 220→0, 오류 0                       |
 
 - Selective: 순수 red(220,30,30)에 Absolute Cyan +100을 적용해 (0,30,30)이 되고, Relative에서는 변화가 없다. Reset tab으로 원복한다.
 - Parametric: Darks+Lights +100에서 183,181,179 → 235,232,229, Reset tab 원복 후 Points로 전환하면 5포인트가 복귀한다.
@@ -276,5 +276,5 @@ Curves·Color Mixer 기록은 [2026-12-01-curves-color-mixer.md](./history/2026-
 
 ### Git·배포
 
-- 빌드 후 `dev`에 커밋하고 `prod`로 fast-forward해 push한다.
-- `photo.hyns.dev`에 배포하고 라이브 adjustments E2E를 확인한다.
+- `dev`에 커밋 `a6a2c32`을 만들고 `prod`로 fast-forward해 push했다.
+- `photo.hyns.dev`에 배포(`dpl_DRn2ZWAojzqhcdDsdABRmhM3sQoB`)했고, 라이브 adjustments·refinements·flagship·share·PWA guide/SEO E2E를 통과했다.

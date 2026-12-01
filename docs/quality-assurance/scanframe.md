@@ -8,13 +8,13 @@
 | 2026-12-01 | 타입 검사          | `bun run typecheck`                           | 오류 없음                                                  |
 | 2026-12-01 | 린트               | `bun run lint`                                | 오류·경고 없음                                             |
 | 2026-12-01 | 포맷               | `bun run format:check`                        | 통과                                                       |
-| 2026-12-01 | 프로덕션 빌드      | `bun run build`                               | build `SBrUGCLyLnmyVYqtmjPfP`, PWA 자산 34개               |
+| 2026-12-01 | 프로덕션 빌드      | `bun run build`                               | build `S5IDcAOetvpZctClqW9BG`, PWA 자산 34개               |
 | 2026-12-01 | 브라우저 E2E       | Playwright 1.65.1 + Chrome, 1440×1000         | 통과                                                       |
 | 2026-12-01 | UI 회귀 E2E        | Playwright 1920×1080, 390×844                 | 통과                                                       |
 | 2026-12-01 | PWA/SEO E2E        | Playwright + fetch                            | 통과                                                       |
 | 2026-12-01 | PWA guide E2E      | Playwright `/pwa` 3개 로케일                  | 통과                                                       |
 | 2026-12-01 | Adjustments E2E    | Playwright 1440×1000, 390×844                 | 8탭, curves·parametric·mixer·selective, overflow 없음      |
-| 2026-12-01 | 라이브 Adjustments | Playwright `https://photo.hyns.dev`           | 7탭·curves·mixer·reset, 44/44 헤더, 오류 0                 |
+| 2026-12-01 | 라이브 Adjustments | Playwright `https://photo.hyns.dev`           | 8탭·parametric·selective, 44/44 헤더, 오류 0               |
 | 2026-12-01 | 성능 E2E           | Playwright 드래그 80 step                     | desktop 1720ms, mobile 1524ms                              |
 | 2026-12-01 | 색보정 벤치마크    | Bun 12MP 4000×3000                            | mixer 277–380ms, detail 151–155ms, selective 1.6–1.8s      |
 | 2026-12-01 | 오프라인 E2E       | Playwright `context.setOffline(true)`         | PNG 스캔·PWA guide 렌더 성공                               |

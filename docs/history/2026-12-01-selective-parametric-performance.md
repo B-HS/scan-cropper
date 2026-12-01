@@ -36,7 +36,7 @@
 - `test-adjustments.ts`: 8탭, Points 곡선 183→235, Parametric 183→235, Mixer 183→255, Selective Absolute Cyan +100에서 220→0, Relative 무변화, 각 Reset 원복, 모바일 overflow 없음, 오류 0건.
 - 12MP 벤치마크: mixer 501–593ms → 277–380ms, detail 168–188ms → 151–155ms, selective 1.6–1.8s, 전체 약 5s.
 - `test-refinements`·`test-flagship`·`test-share`·`test-formats` 회귀 통과.
-- typecheck·lint·format:check 통과.
+- typecheck·lint·format:check 통과. `bun run build` 성공, PWA 자산 34개.
 
 ## 관련 문서
 
@@ -46,5 +46,6 @@
 
 ## Git·배포
 
-- 빌드 후 `dev`에 커밋하고 `prod`로 fast-forward해 push한다.
-- `photo.hyns.dev`에 배포하고 라이브 adjustments E2E를 확인한다.
+- `dev` 커밋 `a6a2c32`을 `prod`로 fast-forward해 push하고 `photo.hyns.dev`에 배포(`dpl_DRn2ZWAojzqhcdDsdABRmhM3sQoB`)했다.
+- 라이브 adjustments·refinements·flagship·share·PWA guide/SEO E2E를 통과했다.
+- 빌드 `S5IDcAOetvpZctClqW9BG`, PWA 자산 34개.

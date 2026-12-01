@@ -118,6 +118,7 @@ Advanced settings에 Camera Raw·Photoshop 계열의 색보정을 추가하고, 
 - `test-adjustments.ts`: 8탭, Points 곡선 183→235, Parametric Darks+Lights 183→235, Mixer Orange Luminance 183→255, Selective Absolute Cyan +100에서 순수 red 220→0, Relative는 순수 red에서 변화 없음, 각 Reset 원복.
 - 390px 모바일에서 8탭·그래프·믹서·선택 색상 칩의 가로 오버플로가 없고 콘솔·페이지 오류 0건이다.
 - `test-refinements`·`test-flagship`·`test-share`·`test-formats` 회귀 통과.
+- 라이브 `https://photo.hyns.dev`에서도 8탭, parametric 183→235, selective 220→0, mixer 183→255, reset, 44/44 헤더, HEIC·저장 회귀를 확인했다.
 - 실제 iPhone Safari에서 포인터 드래그 감도는 실기기 확인이 필요하다.
 
 ## 제한
