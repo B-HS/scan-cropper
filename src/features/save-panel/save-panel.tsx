@@ -8,7 +8,22 @@ import { SCAN_MODE_KEY } from '@shared/i18n/scan-mode-keys'
 import { useI18n } from '@shared/i18n/use-i18n'
 import { drawTransformedImage, fitToWidth, getPreviewSize, getRotatedSize, type ExportRotation, type ImageSize } from '@shared/lib/export-image'
 import { formatFileSize } from '@shared/lib/file-size'
-import { applyColorAdjustments, DEFAULT_COLOR_ADJUSTMENTS, isDefaultColorAdjustments, type ColorAdjustments } from '@shared/lib/color-adjustments'
+import {
+    applyColorAdjustments,
+    DEFAULT_COLOR_ADJUSTMENTS,
+    DEFAULT_COLOR_MIXER_ADJUSTMENTS,
+    DEFAULT_CURVE_ADJUSTMENTS,
+    isDefaultColorAdjustments,
+    isDefaultColorMixer,
+    isDefaultCurveAdjustments,
+    type ColorAdjustments,
+    type ColorMixerAdjustments,
+    type ColorMixerRange,
+    type ColorMixerValue,
+    type CurveAdjustments,
+    type CurveChannel,
+    type CurvePoints,
+} from '@shared/lib/color-adjustments'
 import { buildDefaultExportBase, buildExportFileName, canvasToBlob, downloadBlob, imageToCanvas } from '@shared/lib/image'
 import { clamp } from '@shared/lib/math'
 import { shareImage } from '@shared/lib/share-image'
@@ -18,7 +33,9 @@ import type { RgbaImage } from '@shared/types/image'
 import { Button } from '@shared/ui/button'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { AdjustmentSlider } from './adjustment-slider'
-import { ADJUSTMENT_CONTROLS, ADJUSTMENT_TABS, formatAdjustmentValue, type AdjustmentTab } from './adjustment-controls'
+import { ADJUSTMENT_CONTROLS, ADJUSTMENT_TABS, formatAdjustmentValue, type AdjustmentControlTab, type AdjustmentTab } from './adjustment-controls'
+import { CurvePanel } from './curve-panel'
+import { MixerPanel } from './mixer-panel'
 
 type SavePanelProps = {
     result: RgbaImage | null
@@ -62,6 +79,10 @@ const EXPORT_DEBOUNCE_MS = 160
 const PREVIEW_MAX_EDGE = 900
 const MIN_EXPORT_WIDTH = 64
 
+const CONTROL_TABS = ['light', 'color', 'detail', 'effects'] as const
+
+const isControlTab = (tab: AdjustmentTab): tab is AdjustmentControlTab => CONTROL_TABS.some((value) => value === tab)
+
 const getOutputSize = (rotatedSize: ImageSize, preset: ResolutionPreset, rawCustomWidth: string): ImageSize => {
     const parsedWidth = Number(rawCustomWidth)
     const customWidth = rawCustomWidth.trim() !== '' && Number.isFinite(parsedWidth) && parsedWidth > 0 ? parsedWidth : null
@@ -84,12 +105,16 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
     const [fileNameState, setFileNameState] = useState({ source: sourceFileName, value: '' })
     const [exportState, setExportState] = useState<ExportState | null>(null)
     const [adjustments, setAdjustments] = useState<ColorAdjustments>(DEFAULT_COLOR_ADJUSTMENTS)
+    const [curves, setCurves] = useState<CurveAdjustments>(DEFAULT_CURVE_ADJUSTMENTS)
+    const [mixer, setMixer] = useState<ColorMixerAdjustments>(DEFAULT_COLOR_MIXER_ADJUSTMENTS)
     const [activeAdjustmentTab, setActiveAdjustmentTab] = useState<AdjustmentTab>('light')
+    const [activeCurveChannel, setActiveCurveChannel] = useState<CurveChannel>('rgb')
+    const [activeMixerRange, setActiveMixerRange] = useState<ColorMixerRange>('red')
     const shareCapability = useShareCapability()
 
     const fileName = fileNameState.source === sourceFileName ? fileNameState.value : ''
     const exportKey = result
-        ? `${resultVersion}|${format}|${quality}|${resolution}|${rotation}|${flipX}|${flipY}|${customWidth}|${JSON.stringify(adjustments)}`
+        ? `${resultVersion}|${format}|${quality}|${resolution}|${rotation}|${flipX}|${flipY}|${customWidth}|${JSON.stringify([adjustments, curves, mixer])}`
         : null
     const isCurrentExport = exportKey !== null && exportState?.key === exportKey
     const exportBlob = isCurrentExport ? (exportState?.blob ?? null) : null
@@ -103,14 +128,27 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
     const resolutionOptions = RESOLUTION_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) }))
     const qualityPercent = Math.round(quality * 100)
     const formatLabel = format === 'png' ? 'PNG' : 'JPG'
-    const hasAdjustments = !isDefaultColorAdjustments(adjustments)
+    const hasCurveAdjustments = !isDefaultCurveAdjustments(curves)
+    const hasMixerAdjustments = !isDefaultColorMixer(mixer)
+    const hasAdjustments = !isDefaultColorAdjustments(adjustments) || hasCurveAdjustments || hasMixerAdjustments
     const hasOutput = rotation !== 0 || flipX || flipY || customWidth.trim() !== '' || fileName.trim() !== ''
     const hasAdvanced = hasAdjustments || hasOutput
     const activeAdjustmentTabInfo = ADJUSTMENT_TABS.find((tab) => tab.value === activeAdjustmentTab) ?? ADJUSTMENT_TABS[0]
-    const hasActiveTabAdjustments =
-        activeAdjustmentTab === 'output'
-            ? hasOutput
-            : ADJUSTMENT_CONTROLS[activeAdjustmentTab].some((control) => adjustments[control.key] !== DEFAULT_COLOR_ADJUSTMENTS[control.key])
+    const hasActiveTabAdjustments = (() => {
+        if (activeAdjustmentTab === 'output') {
+            return hasOutput
+        }
+
+        if (activeAdjustmentTab === 'curve') {
+            return hasCurveAdjustments
+        }
+
+        if (activeAdjustmentTab === 'mixer') {
+            return hasMixerAdjustments
+        }
+
+        return ADJUSTMENT_CONTROLS[activeAdjustmentTab].some((control) => adjustments[control.key] !== DEFAULT_COLOR_ADJUSTMENTS[control.key])
+    })()
     const isDownloadDisabled = !exportBlob || isExporting || isProcessing || isSourceLoading
     const isShareAvailable = shareCapability.supported
     const isMobileShare = isShareAvailable && shareCapability.mobile
@@ -139,12 +177,24 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
 
     const handleResetAll = () => {
         setAdjustments(DEFAULT_COLOR_ADJUSTMENTS)
+        setCurves(DEFAULT_CURVE_ADJUSTMENTS)
+        setMixer(DEFAULT_COLOR_MIXER_ADJUSTMENTS)
         handleResetOutput()
     }
 
     const handleResetTab = () => {
         if (activeAdjustmentTab === 'output') {
             handleResetOutput()
+            return
+        }
+
+        if (activeAdjustmentTab === 'curve') {
+            setCurves(DEFAULT_CURVE_ADJUSTMENTS)
+            return
+        }
+
+        if (activeAdjustmentTab === 'mixer') {
+            setMixer(DEFAULT_COLOR_MIXER_ADJUSTMENTS)
             return
         }
 
@@ -161,6 +211,14 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
 
     const handleAdjustmentChange = (key: keyof ColorAdjustments, value: number) => {
         setAdjustments((previous) => ({ ...previous, [key]: value }))
+    }
+
+    const handleCurveChange = (channel: CurveChannel, points: CurvePoints) => {
+        setCurves((previous) => ({ ...previous, [channel]: points }))
+    }
+
+    const handleMixerChange = (range: ColorMixerRange, key: keyof ColorMixerValue, value: number) => {
+        setMixer((previous) => ({ ...previous, [range]: { ...previous[range], [key]: value } }))
     }
 
     const handleDownload = () => {
@@ -221,7 +279,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                             preview.width,
                             preview.height,
                         )
-                        applyColorAdjustments(previewContext, preview.width, preview.height, adjustments)
+                        applyColorAdjustments(previewContext, preview.width, preview.height, adjustments, curves, mixer)
                     }
                 }
 
@@ -235,7 +293,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                 }
 
                 drawTransformedImage(exportContext, source, result.width, result.height, { rotation, flipX, flipY }, output.width, output.height)
-                applyColorAdjustments(exportContext, output.width, output.height, adjustments)
+                applyColorAdjustments(exportContext, output.width, output.height, adjustments, curves, mixer)
                 const blob = await canvasToBlob(exportCanvas, format, quality)
 
                 if (cancelled) {
@@ -256,7 +314,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
             cancelled = true
             window.clearTimeout(timer)
         }
-    }, [adjustments, customWidth, exportKey, flipX, flipY, format, quality, resolution, result, rotation])
+    }, [adjustments, curves, customWidth, exportKey, flipX, flipY, format, mixer, quality, resolution, result, rotation])
 
     return (
         <aside className='flex min-h-0 flex-col bg-background lg:sticky lg:top-12 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto'>
@@ -443,7 +501,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                         </summary>
 
                         <div className='pt-2'>
-                            <div role='tablist' aria-label={t('save.adjustments')} className='grid grid-cols-5 border border-border'>
+                            <div role='tablist' aria-label={t('save.adjustments')} className='grid grid-cols-7 border border-border'>
                                 {ADJUSTMENT_TABS.map((tab) => (
                                     <button
                                         key={tab.value}
@@ -454,7 +512,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                         aria-controls='adjustment-panel'
                                         onClick={() => setActiveAdjustmentTab(tab.value)}
                                         className={cn(
-                                            'h-7 border-r border-border text-[8px] font-medium tracking-[0.04em] uppercase transition-colors last:border-r-0',
+                                            'h-7 border-r border-border px-0.5 text-[8px] font-medium tracking-[0.02em] whitespace-nowrap uppercase transition-colors last:border-r-0',
                                             activeAdjustmentTab === tab.value
                                                 ? 'bg-foreground text-background'
                                                 : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -479,7 +537,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                     </button>
                                 </div>
 
-                                {activeAdjustmentTab === 'output' ? (
+                                {activeAdjustmentTab === 'output' && (
                                     <div className='space-y-3'>
                                         <div>
                                             <span className='mb-1 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
@@ -580,7 +638,27 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                             </div>
                                         </div>
                                     </div>
-                                ) : (
+                                )}
+
+                                {activeAdjustmentTab === 'curve' && (
+                                    <CurvePanel
+                                        curves={curves}
+                                        channel={activeCurveChannel}
+                                        onChannelChange={setActiveCurveChannel}
+                                        onChange={handleCurveChange}
+                                    />
+                                )}
+
+                                {activeAdjustmentTab === 'mixer' && (
+                                    <MixerPanel
+                                        mixer={mixer}
+                                        range={activeMixerRange}
+                                        onRangeChange={setActiveMixerRange}
+                                        onChange={handleMixerChange}
+                                    />
+                                )}
+
+                                {isControlTab(activeAdjustmentTab) && (
                                     <div className='space-y-3'>
                                         {ADJUSTMENT_CONTROLS[activeAdjustmentTab].map((control) => (
                                             <AdjustmentSlider

@@ -1,8 +1,8 @@
 import type { TranslationKey } from '@shared/i18n/messages/en'
 import type { ColorAdjustments } from '@shared/lib/color-adjustments'
 
-export type AdjustmentTab = 'light' | 'color' | 'detail' | 'effects' | 'output'
-type ColorAdjustmentTab = Exclude<AdjustmentTab, 'output'>
+export type AdjustmentTab = 'light' | 'color' | 'curve' | 'mixer' | 'detail' | 'effects' | 'output'
+export type AdjustmentControlTab = 'light' | 'color' | 'detail' | 'effects'
 
 export type AdjustmentControl = {
     key: keyof ColorAdjustments
@@ -15,6 +15,8 @@ export type AdjustmentControl = {
 export const ADJUSTMENT_TABS = [
     { value: 'light', labelKey: 'adjust.tab.light' },
     { value: 'color', labelKey: 'adjust.tab.color' },
+    { value: 'curve', labelKey: 'adjust.tab.curve' },
+    { value: 'mixer', labelKey: 'adjust.tab.mixer' },
     { value: 'detail', labelKey: 'adjust.tab.detail' },
     { value: 'effects', labelKey: 'adjust.tab.effects' },
     { value: 'output', labelKey: 'adjust.tab.output' },
@@ -50,7 +52,7 @@ const EFFECT_CONTROLS = [
     { key: 'fade', labelKey: 'adjust.fade', min: 0, max: 100, step: 1 },
 ] as const satisfies readonly AdjustmentControl[]
 
-export const ADJUSTMENT_CONTROLS: Record<ColorAdjustmentTab, readonly AdjustmentControl[]> = {
+export const ADJUSTMENT_CONTROLS: Record<AdjustmentControlTab, readonly AdjustmentControl[]> = {
     light: LIGHT_CONTROLS,
     color: COLOR_CONTROLS,
     detail: DETAIL_CONTROLS,

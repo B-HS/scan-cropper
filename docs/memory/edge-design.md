@@ -67,5 +67,5 @@
 - 사이트 footer는 제거했다. 로컬 처리 문구는 저장 패널과 SEO 콘텐츠에 남기고, 로케일 대체 링크는 head hreflang과 sitemap이 담당한다.
 - 워드마크는 홈 링크다. 사진이 로드된 상태에서 누르면 Radix Dialog 기반 `ConfirmDialog`가 1px border, 2px radius, 그림자 없는 스타일로 뜬다. 확인 시 진행 중 로드·스캔을 무효화하고 홈으로 돌아간다.
 - 헤더 우측에는 GitHub 저장소 아이콘 링크를 두고 새 탭으로 연다(`target='_blank'`, `rel='noopener noreferrer'`). lucide 1.84에 brand 아이콘이 없어 inline SVG를 쓴다.
-- Advanced settings는 Light/Color/Detail/Effects/Output 5탭으로 나눈다. 각 탭은 2–8개의 슬라이더와 Reset tab을 두고, 하단에 Reset all을 둔다. 탭 전환으로 세로 스크롤을 줄인다.
+- Advanced settings는 Light/Color/Curves/Mixer/Detail/Effects/Output 7탭으로 나눈다. Light 8개, Color 5개, Detail 2개, Effects 3개 슬라이더와 Curves 채널 에디터, Mixer 8색 범위 × 3슬라이더, Output 컨트롤을 둔다. 각 탭에 Reset tab, 하단에 Reset all을 두고 탭 전환으로 세로 스크롤을 줄인다.
 - 색보정은 스캔 결과를 바꾸지 않고 미리보기·저장 Blob에만 적용한다. 톤은 LUT로 처리하고, Output 탭은 기존 회전·반전·파일명을 모은다.
