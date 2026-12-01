@@ -100,11 +100,11 @@ export const PhotoDropzone: FC<PhotoDropzoneProps> = ({ onFile, onPick, isLoadin
                     {isLoading ? <Loader2 className='size-3.5 animate-spin' /> : <Upload className='size-3.5' />}
                     {isLoading ? t('dropzone.preparing') : t('dropzone.select')}
                 </Button>
-            </div>
-
-            <div className='flex flex-wrap items-end justify-between gap-1 border-t border-border pt-2 text-[9px] leading-4 tracking-[0.06em] text-muted-foreground uppercase'>
-                <span>{IMAGE_FORMATS_LABEL}</span>
-                <span className='whitespace-nowrap font-mono'>{t('dropzone.maxSize', { size: MAX_UPLOAD_MB })}</span>
+                <p className='mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[9px] leading-4 tracking-[0.06em] text-muted-foreground uppercase'>
+                    <span>{IMAGE_FORMATS_LABEL}</span>
+                    <span aria-hidden='true'>·</span>
+                    <span className='whitespace-nowrap font-mono'>{t('dropzone.maxSize', { size: MAX_UPLOAD_MB })}</span>
+                </p>
             </div>
         </div>
     )

@@ -1,6 +1,10 @@
 export const en = {
     'brand.name': 'Photo Scanner & Cropper',
     'brand.tagline': 'Scan / Crop',
+    'home.dialogTitle': 'Leave this scan?',
+    'home.dialogBody': 'Your current photo, corners, and scan result will be lost.',
+    'home.dialogCancel': 'Keep editing',
+    'home.dialogConfirm': 'Go home',
     'header.newPhoto': 'New photo',
     'header.replacePhoto': 'Replace',
     'header.loadingPhoto': 'Loading',
@@ -77,7 +81,6 @@ export const en = {
     'resolution.50': '50%',
     'resolution.25': '25%',
     'footer.local': 'Images are processed only in your browser.',
-    'footer.reference': 'Reference implementation',
     'errors.loadUnsupported': 'Unsupported image format. Use JPG, PNG, HEIC, AVIF, TIFF, WEBP, BMP, GIF, or ICO.',
     'errors.loadTooLarge': 'This file is too large. Use a file under {size} MB.',
     'errors.loadUnreadable': 'This browser could not open the image. Convert it to JPG or PNG and try again.',

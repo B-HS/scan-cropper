@@ -5,6 +5,7 @@
 - `src/app/globals.css`
 - `src/shared/ui/button.tsx`
 - `src/shared/ui/segmented-control.tsx`
+- `src/shared/ui/confirm-dialog.tsx`
 - `src/widgets/document-scanner/document-scanner.tsx`
 - `src/features/photo-dropzone/photo-dropzone.tsx`
 - `src/features/save-panel/save-panel.tsx`
@@ -55,3 +56,11 @@
 
 - 작은 accent 텍스트는 대비가 낮을 수 있어 상태 문구는 가능한 한 전경색을 함께 사용한다.
 - 실제 모바일 터치에서 loupe 크기와 위치는 추가 QA가 필요하다.
+
+### 후속 정리
+
+- 에디터 타이틀 블록은 `lg` 이상에서 top bar 절대 중앙에 놓고 Reset/Scan은 오른쪽에 둔다. 모바일은 좌측 정렬을 유지한다.
+- 1600px 이상에서 `.wide-flush-left` 규칙으로 header·hero·editor top bar·file meta·hint·footer의 좌측 패딩을 0으로 만든다. max-width 프레임이 중앙에 놓일 때 콘텐츠가 프레임 왼쪽에 붙는다.
+- 히어로의 01/02/03 feature는 설명 아래의 border 없는 3열 행으로 두고, 드롭존의 포맷·용량 안내는 CTA 아래로 옮긴다. 하단 footer 바를 만들지 않는다.
+- 사이트 footer는 로컬 처리 문구만 남긴다. 참조 구현 링크는 README로 옮긴다.
+- 워드마크는 홈 버튼이다. 사진이 로드된 상태에서 누르면 Radix Dialog 기반 `ConfirmDialog`가 1px border, 2px radius, 그림자 없는 스타일로 뜬다. 확인 시 진행 중 로드·스캔을 무효화하고 홈으로 돌아간다.

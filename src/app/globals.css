@@ -124,3 +124,9 @@
     font-size: 11px !important;
     color: var(--muted-foreground) !important;
 }
+
+@media (min-width: 1600px) {
+    .wide-flush-left {
+        padding-left: 0;
+    }
+}

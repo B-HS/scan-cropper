@@ -3,6 +3,10 @@ import type { TranslationKey } from './en'
 export const ko: Record<TranslationKey, string> = {
     'brand.name': 'Photo Scanner & Cropper',
     'brand.tagline': '스캔 / 크롭',
+    'home.dialogTitle': '작업을 종료할까요?',
+    'home.dialogBody': '현재 사진과 꼭짓점, 스캔 결과가 모두 사라집니다.',
+    'home.dialogCancel': '계속 편집',
+    'home.dialogConfirm': '홈으로',
     'header.newPhoto': '새 사진',
     'header.replacePhoto': '사진 바꾸기',
     'header.loadingPhoto': '불러오는 중',
@@ -79,7 +83,6 @@ export const ko: Record<TranslationKey, string> = {
     'resolution.50': '50%',
     'resolution.25': '25%',
     'footer.local': '이미지는 브라우저 안에서만 처리됩니다.',
-    'footer.reference': '참고 구현',
     'errors.loadUnsupported': '지원하지 않는 이미지 형식입니다. JPG, PNG, HEIC, AVIF, TIFF, WEBP, BMP, GIF, ICO를 사용해 주세요.',
     'errors.loadTooLarge': '파일이 너무 큽니다. {size}MB 이하 파일을 사용해 주세요.',
     'errors.loadUnreadable': '이 브라우저에서 이미지를 열 수 없습니다. JPG 또는 PNG로 변환해 주세요.',

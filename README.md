@@ -12,6 +12,8 @@
 - 저장 옵션: 해상도 프리셋(원본/75/50/25%), PNG/JPG, JPG 품질, 정확한 예상 용량, 출력 미리보기
 - 고급 설정: 사용자 너비, 0/90/180/270도 회전, 좌우·상하 반전, 파일 이름
 - EN/KO/JA 3개 언어, 기본 EN, 선택 언어 로컬 저장
+- 헤더 워드마크 클릭으로 홈 이동. 편집 중이면 내용 손실 확인 모달 표시
+- 중앙 정렬된 에디터 타이틀, 와이드 화면에서 좌측 패딩을 제거한 flush-left 레이아웃
 - 에지 디자인: 1px 구분선, 최대 2px radius, 그림자 최소, 큰 타이포그래피와 그리드 기반 여백
 - HEIC/HEIF·TIFF·AVIF·WEBP·GIF·BMP·ICO·JPG·PNG 입력
 
@@ -63,7 +65,7 @@
 - `solveHomography` — 목적지 사각형에서 원본 네 점으로 가는 호모그래피를 8x8 선형 시스템으로 풀고, 각 출력 픽셀을 역방향 매핑해 이중선형 보간합니다.
 - `toBlackAndWhite` — 그레이스케일, 언샤프 마스크, 가우시안 적응형 임계값(block 21, C 15)을 적용합니다.
 - 저장 단계에서는 스캔 결과에 회전·반전·해상도를 적용해 HTML 캔버스로 다시 그린 뒤 Blob으로 인코딩합니다.
-- 자세한 내용은 [참조 알고리즘](./docs/memory/reference-algorithm.md), [포맷 디코딩](./docs/memory/image-decoding.md), [i18n](./docs/memory/i18n.md), [저장 파이프라인](./docs/memory/export-pipeline.md)에 있습니다.
+- 자세한 내용은 [참조 알고리즘](./docs/memory/reference-algorithm.md), [포맷 디코딩](./docs/memory/image-decoding.md), [i18n](./docs/memory/i18n.md), [저장 파이프라인](./docs/memory/export-pipeline.md), [엣지 디자인](./docs/memory/edge-design.md)에 있습니다.
 
 ## 시작하기
 
@@ -94,7 +96,7 @@ bun run build
 - `src/features/photo-dropzone` — 파일 선택과 드래그 앤 드롭
 - `src/shared/i18n` — EN/KO/JA 사전, 언어 저장소, 번역 함수, 오류 키
 - `src/shared/lib` — 기하 변환, 워프, 보정, 포맷 감지, 이미지 I/O, 출력 변환
-- `src/shared/ui` — Button, SegmentedControl, LanguageSwitcher, Toaster
+- `src/shared/ui` — Button, SegmentedControl, LanguageSwitcher, ConfirmDialog, Toaster
 
 ## 검증
 
@@ -103,6 +105,9 @@ bun run build
 - Chrome E2E: EN/KO/JA 전환과 새로고침 후 언어 유지 확인
 - HEIC 1600×1200 업로드 → 확대경 드래그 → 609×838 스캔 생성
 - 저장 옵션: 50%, JPG, 품질 60%, 90도 회전, 좌우 반전, 너비 400px → 400×291 다운로드 확인
+- 헤더 워드마크 홈 이동, 취소 시 편집 유지, 확인 시 사진·꼭짓점·결과 초기화 확인
+- 1920px에서 브랜드·히어로·파일 메타가 프레임 왼쪽에 정렬되고 에디터 타이틀 블록이 중앙(960px)에 놓이는지 확인
+- 하단 feature 행의 테두리 제거, 드롭존 포맷 안내를 버튼 아래로 이동, 사이트 footer의 reference 링크 제거
 - 예상 용량과 실제 다운로드 용량 일치, 콘솔·페이지 오류 0건, 외부 네트워크 요청 0건
 - 모바일 390×844 가로 스크롤 없음
 

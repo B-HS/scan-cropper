@@ -3,6 +3,10 @@ import type { TranslationKey } from './en'
 export const ja: Record<TranslationKey, string> = {
     'brand.name': 'Photo Scanner & Cropper',
     'brand.tagline': 'スキャン / クロップ',
+    'home.dialogTitle': 'スキャンを終了しますか？',
+    'home.dialogBody': '現在の写真・四隅・スキャン結果は失われます。',
+    'home.dialogCancel': '編集を続ける',
+    'home.dialogConfirm': 'ホームへ',
     'header.newPhoto': '新規写真',
     'header.replacePhoto': '写真を変更',
     'header.loadingPhoto': '読み込み中',
@@ -79,7 +83,6 @@ export const ja: Record<TranslationKey, string> = {
     'resolution.50': '50%',
     'resolution.25': '25%',
     'footer.local': '画像はブラウザ内でのみ処理されます。',
-    'footer.reference': '参考実装',
     'errors.loadUnsupported': '対応していない画像形式です。JPG、PNG、HEIC、AVIF、TIFF、WEBP、BMP、GIF、ICO を使用してください。',
     'errors.loadTooLarge': 'ファイルが大きすぎます。{size}MB以下のファイルを使用してください。',
     'errors.loadUnreadable': 'このブラウザで画像を開けませんでした。JPGまたはPNGに変換してください。',
