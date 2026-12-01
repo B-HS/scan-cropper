@@ -44,6 +44,7 @@ Web Share API Level 2의 파일 공유를 쓴다.
 - 데스크톱: 주 `Download PNG` 유지, 보조 `Share` 클릭 시 `navigator.share`에 `sample-photo-scan.png`, `image/png`, 약 2MB 파일이 전달되고 다운로드 이벤트는 0건.
 - 모바일 iPhone UA + coarse pointer: 주 `Save to Photos` 클릭 시 같은 파일이 공유되고, 보조 `Download file`이 있으며 다운로드 이벤트는 0건.
 - 기존 flagship·refinements·PWA guide·PWA/SEO 회귀 통과, 콘솔·페이지 오류 0건.
+- 라이브 `https://photo.hyns.dev`에서 `test-share-live`로 데스크톱 Share·모바일 Save to Photos가 2MB PNG를 공유하고 다운로드 0건임을 확인했다.
 - 실제 iPhone Safari의 시스템 공유 시트와 `사진에 저장` 동작은 실기기에서 확인해야 한다. Playwright는 Web Share API를 모킹할 뿐 iOS 공유 시트를 열지 못한다.
 
 ## 남은 위험

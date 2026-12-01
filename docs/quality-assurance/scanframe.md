@@ -2,22 +2,23 @@
 
 ## 실행한 검증
 
-| 날짜       | 검증            | 명령 또는 도구                        | 결과                                               |
-| ---------- | --------------- | ------------------------------------- | -------------------------------------------------- |
-| 2026-12-01 | 단위 테스트     | `bun test`                            | 35 pass, 0 fail                                    |
-| 2026-12-01 | 타입 검사       | `bun run typecheck`                   | 오류 없음                                          |
-| 2026-12-01 | 린트            | `bun run lint`                        | 오류·경고 없음                                     |
-| 2026-12-01 | 포맷            | `bun run format:check`                | 통과                                               |
-| 2026-12-01 | 프로덕션 빌드   | `bun run build`                       | `/pwa` 라우트, PWA 자산 34개                       |
-| 2026-12-01 | 브라우저 E2E    | Playwright 1.65.1 + Chrome, 1440×1000 | 통과                                               |
-| 2026-12-01 | UI 회귀 E2E     | Playwright 1920×1080, 390×844         | 통과                                               |
-| 2026-12-01 | PWA/SEO E2E     | Playwright + fetch                    | 통과                                               |
-| 2026-12-01 | PWA guide E2E   | Playwright `/pwa` 3개 로케일          | 통과                                               |
-| 2026-12-01 | 성능 E2E        | Playwright 드래그 80 step             | desktop 1720ms, mobile 1524ms                      |
-| 2026-12-01 | 오프라인 E2E    | Playwright `context.setOffline(true)` | PNG 스캔·PWA guide 렌더 성공                       |
-| 2026-12-01 | 모바일 레이아웃 | Playwright 390×844                    | 가로 스크롤 없음                                   |
-| 2026-12-01 | 라이브 E2E      | Playwright `https://photo.hyns.dev`   | 오프라인 scan+guide, HEIC·저장 유지                |
-| 2026-12-01 | Share E2E       | Playwright Web Share 모킹             | 데스크톱 Share·모바일 Save to Photos, 다운로드 0건 |
+| 날짜       | 검증            | 명령 또는 도구                                | 결과                                                       |
+| ---------- | --------------- | --------------------------------------------- | ---------------------------------------------------------- |
+| 2026-12-01 | 단위 테스트     | `bun test`                                    | 35 pass, 0 fail                                            |
+| 2026-12-01 | 타입 검사       | `bun run typecheck`                           | 오류 없음                                                  |
+| 2026-12-01 | 린트            | `bun run lint`                                | 오류·경고 없음                                             |
+| 2026-12-01 | 포맷            | `bun run format:check`                        | 통과                                                       |
+| 2026-12-01 | 프로덕션 빌드   | `bun run build`                               | `/pwa` 라우트, PWA 자산 34개                               |
+| 2026-12-01 | 브라우저 E2E    | Playwright 1.65.1 + Chrome, 1440×1000         | 통과                                                       |
+| 2026-12-01 | UI 회귀 E2E     | Playwright 1920×1080, 390×844                 | 통과                                                       |
+| 2026-12-01 | PWA/SEO E2E     | Playwright + fetch                            | 통과                                                       |
+| 2026-12-01 | PWA guide E2E   | Playwright `/pwa` 3개 로케일                  | 통과                                                       |
+| 2026-12-01 | 성능 E2E        | Playwright 드래그 80 step                     | desktop 1720ms, mobile 1524ms                              |
+| 2026-12-01 | 오프라인 E2E    | Playwright `context.setOffline(true)`         | PNG 스캔·PWA guide 렌더 성공                               |
+| 2026-12-01 | 모바일 레이아웃 | Playwright 390×844                            | 가로 스크롤 없음                                           |
+| 2026-12-01 | 라이브 E2E      | Playwright `https://photo.hyns.dev`           | 오프라인 scan+guide, HEIC·저장 유지                        |
+| 2026-12-01 | Share E2E       | Playwright Web Share 모킹                     | 데스크톱 Share·모바일 Save to Photos, 다운로드 0건         |
+| 2026-12-01 | 라이브 Share    | `test-share-live.ts` `https://photo.hyns.dev` | 데스크톱 Share·모바일 Save to Photos 2MB PNG, 다운로드 0건 |
 
 ### 브라우저 E2E 상세
 
@@ -76,6 +77,7 @@
 - 모바일에서는 주 버튼 `Save to Photos`, 보조 `Download file`; 데스크톱은 주 `Download PNG` 유지 + 보조 `Share`.
 - 공유 취소는 `AbortError`로 조용히 끝내고, 공유 실패만 토스트로 알린다. 공유 성공 토스트는 띄우지 않는다.
 - PWA 안내 페이지에 `Saving to Photos` 섹션을 추가했다.
+- 라이브 `photo.hyns.dev`에서 `test-share-live`로 데스크톱 Share·모바일 Save to Photos가 2MB PNG를 공유하고 다운로드 0건임을 확인했다.
 - 실제 iOS 공유 시트와 `사진에 저장`은 실기기에서 확인해야 한다.
 
 ### 성능 참고

@@ -244,7 +244,7 @@ Bun + Next.js 기반 문서 스캐너. 사진을 올리고 네 꼭짓점을 드�
 - [x] `useSyncExternalStore` 기반 capability 감지로 setState-in-effect 제거
 - [x] mocked Web Share E2E, flagship·refinements·PWA guide·PWA/SEO 회귀
 - [x] 타입·린트·포맷·단위 테스트·프로덕션 빌드
-- [ ] 커밋·push·배포·라이브 확인
+- [x] 커밋·push·배포·라이브 확인
 
 ### 결정
 
@@ -257,17 +257,18 @@ Bun + Next.js 기반 문서 스캐너. 사진을 올리고 네 꼭짓점을 드�
 
 ### 검증
 
-| 날짜       | 검증      | 도구                                      | 결과                                                                    |
-| ---------- | --------- | ----------------------------------------- | ----------------------------------------------------------------------- |
-| 2026-12-01 | Share E2E | Playwright `addInitScript` Web Share 모킹 | 데스크톱 `Share`·모바일 `Save to Photos`가 2MB PNG를 공유, 다운로드 0건 |
-| 2026-12-01 | 회귀      | flagship·refinements·PWA guide·PWA/SEO    | 전부 통과, 콘솔·페이지 오류 0건                                         |
-| 2026-12-01 | 단위·정적 | `bun test`, typecheck, lint, format       | 35 pass, 오류 없음                                                      |
-| 2026-12-01 | 빌드      | `bun run build`                           | 성공, PWA 자산 34개                                                     |
+| 날짜       | 검증         | 도구                                      | 결과                                                                    |
+| ---------- | ------------ | ----------------------------------------- | ----------------------------------------------------------------------- |
+| 2026-12-01 | Share E2E    | Playwright `addInitScript` Web Share 모킹 | 데스크톱 `Share`·모바일 `Save to Photos`가 2MB PNG를 공유, 다운로드 0건 |
+| 2026-12-01 | 회귀         | flagship·refinements·PWA guide·PWA/SEO    | 전부 통과, 콘솔·페이지 오류 0건                                         |
+| 2026-12-01 | 단위·정적    | `bun test`, typecheck, lint, format       | 35 pass, 오류 없음                                                      |
+| 2026-12-01 | 빌드         | `bun run build`                           | 성공, PWA 자산 34개                                                     |
+| 2026-12-01 | 라이브 Share | `test-share-live.ts`                      | 데스크톱 Share·모바일 Save to Photos 2MB PNG, 다운로드 0건              |
 
 - 실제 iPhone Safari의 공유 시트와 `사진에 저장`은 실기기에서 확인해야 한다. 자동 E2E는 Web Share API 호출과 파일 전달만 검증한다.
 - 상세: `docs/memory/mobile-saving.md`, `docs/quality-assurance/scanframe.md`.
 
 ### Git·배포
 
-- `dev`에 모바일 저장 커밋을 만들고 `prod`로 fast-forward한 뒤 push한다.
-- `photo.hyns.dev`에 배포하고 라이브 share E2E를 확인한다.
+- `dev`에 모바일 저장 커밋 `d9f5d43`을 만들고 `prod`로 fast-forward한 뒤 push했다.
+- `photo.hyns.dev`에 배포(`dpl_B1aMWJmTrtE5YSmrmQg447dTkYMP`)했고, 라이브 share·PWA/SEO·guide E2E를 통과했다.

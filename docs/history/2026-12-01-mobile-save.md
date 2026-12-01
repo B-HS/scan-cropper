@@ -20,6 +20,7 @@
 - 기존 flagship·refinements·PWA guide·PWA/SEO 회귀 통과.
 - `bun test` 35 pass, typecheck·lint·format:check 통과.
 - `bun run build` 성공, PWA 자산 34개.
+- 라이브 `https://photo.hyns.dev`에서 `test-share-live`로 데스크톱 Share·모바일 Save to Photos가 2MB PNG를 공유하고 다운로드 0건임을 확인했다.
 - 실제 iPhone Safari 공유 시트와 `사진에 저장`은 실기기에서 확인해야 한다.
 
 ## 관련 문서
@@ -30,5 +31,5 @@
 
 ## Git·배포
 
-- `dev`에 모바일 저장 커밋을 만들고 `prod`로 fast-forward한 뒤 push한다.
-- `photo.hyns.dev`에 배포하고 라이브 share E2E를 확인한다.
+- `dev`에 모바일 저장 커밋 `d9f5d43`을 만들고 `prod`로 fast-forward한 뒤 push했다.
+- `photo.hyns.dev`에 배포(`dpl_B1aMWJmTrtE5YSmrmQg447dTkYMP`)했고, 라이브 share·PWA/SEO·guide E2E를 통과했다.
