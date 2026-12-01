@@ -1,18 +1,64 @@
 const CACHE_VERSION = '__BUILD_ID__'
 const STATIC_CACHE = `photo-scanner-static-${CACHE_VERSION}`
 const HTML_CACHE = `photo-scanner-html-${CACHE_VERSION}`
-const CORE_PAGES = ['/', '/ko', '/ja']
+const CORE_PAGES = ['/', '/ko', '/ja', '/pwa', '/ko/pwa', '/ja/pwa']
+const STATIC_ASSET_PATTERN = /(?:src|href)="(\/_next\/static\/[^"]+)"/g
+const ASSET_TIMEOUT_MS = 8000
+const ASSET_CONCURRENCY = 6
+
+const assetCandidates = (url) => (url.startsWith('/_next/static/') ? [url, url.replace('/_next/static/', '/_next/static/immutable/')] : [url])
+
+const extractStaticAssets = (html) => {
+    const assets = new Set()
+    let match = STATIC_ASSET_PATTERN.exec(html)
+
+    while (match) {
+        assets.add(match[1])
+        match = STATIC_ASSET_PATTERN.exec(html)
+    }
+
+    STATIC_ASSET_PATTERN.lastIndex = 0
+    return assets
+}
+
+const fetchWithTimeout = async (url) => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), ASSET_TIMEOUT_MS)
+
+    try {
+        return await fetch(url, { cache: 'reload', signal: controller.signal })
+    } finally {
+        clearTimeout(timer)
+    }
+}
 
 const cacheAsset = async (cache, url) => {
     try {
-        const response = await fetch(url, { cache: 'reload' })
+        const response = await fetchWithTimeout(url)
 
-        if (response.ok) {
-            await cache.put(url, response)
+        if (!response.ok) {
+            await response.body?.cancel()
+            return
         }
+
+        await cache.put(url, response)
     } catch {
         return
     }
+}
+
+const runWithConcurrency = async (items, limit, task) => {
+    let index = 0
+
+    const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+        while (index < items.length) {
+            const current = items[index]
+            index += 1
+            await task(current)
+        }
+    })
+
+    await Promise.all(workers)
 }
 
 self.addEventListener('install', (event) => {
@@ -27,28 +73,36 @@ self.addEventListener('install', (event) => {
                 if (response.ok) {
                     const manifest = await response.json()
                     assets = Array.isArray(manifest.assets) ? manifest.assets : []
+                } else {
+                    await response.body?.cancel()
                 }
             } catch {
                 assets = []
             }
 
-            await Promise.all(assets.map((url) => cacheAsset(staticCache, url)))
+            const candidates = [...new Set(assets.flatMap(assetCandidates))]
+            await runWithConcurrency(candidates, ASSET_CONCURRENCY, (url) => cacheAsset(staticCache, url))
 
             const htmlCache = await caches.open(HTML_CACHE)
 
-            await Promise.all(
-                CORE_PAGES.map(async (path) => {
-                    try {
-                        const response = await fetch(path, { cache: 'reload' })
+            await runWithConcurrency(CORE_PAGES, ASSET_CONCURRENCY, async (path) => {
+                try {
+                    const response = await fetch(path, { cache: 'reload' })
 
-                        if (response.ok) {
-                            await htmlCache.put(path, response.clone())
-                        }
-                    } catch {
+                    if (!response.ok) {
+                        await response.body?.cancel()
                         return
                     }
-                }),
-            )
+
+                    await htmlCache.put(path, response.clone())
+                    const html = await response.text()
+                    const pageAssets = [...new Set([...extractStaticAssets(html)].flatMap(assetCandidates))]
+
+                    await runWithConcurrency(pageAssets, ASSET_CONCURRENCY, (url) => cacheAsset(staticCache, url))
+                } catch {
+                    return
+                }
+            })
 
             await self.skipWaiting()
         })(),

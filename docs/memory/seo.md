@@ -21,6 +21,7 @@
 ## URL과 언어
 
 - `/` EN, `/ko` KO, `/ja` JA. 세 경로 모두 정적 생성되고 각자의 `<html lang>`과 metadata를 가진다.
+- `/pwa`, `/ko/pwa`, `/ja/pwa`는 설치 안내 페이지다. 각 페이지가 self-canonical, hreflang, 고유 title/description을 가진다.
 - `/`는 proxy에서 `/en`으로 rewrite해 `[locale]` 루트 레이아웃을 재사용한다. `/en`은 `/`로 308 redirect한다.
 - canonical과 hreflang은 trailing slash 없이 통일한다. EN self-reference는 `https://photo.hyns.dev`, KO는 `https://photo.hyns.dev/ko`, JA는 `https://photo.hyns.dev/ja`, x-default는 EN이다.
 - hreflang은 HTML link와 sitemap alternate 양쪽에 넣었다. canonical과 정확히 같은 URL을 쓴다.
@@ -48,7 +49,7 @@
 
 ## Sitemap·robots
 
-- `src/app/sitemap.ts`는 `/`, `/ko`, `/ja` 세 URL과 세 언어 + x-default alternate를 출력한다. `lastmod`는 실제 콘텐츠 갱신일 `2026-12-01`을 쓴다.
+- `src/app/sitemap.ts`는 `/`, `/ko`, `/ja`, `/pwa`, `/ko/pwa`, `/ja/pwa` 6 URL과 각 경로의 세 언어 + x-default alternate를 출력한다. `lastmod`는 실제 콘텐츠 갱신일 `2026-12-01`을 쓴다.
 - `src/app/robots.ts`는 `*` allow `/`, `Host: photo.hyns.dev`, `Sitemap: https://photo.hyns.dev/sitemap.xml`을 출력한다. `_next`나 정적 자산을 막지 않는다.
 - 404는 locale 레이아웃 안의 `not-found.tsx`에서 렌더링하고, 알 수 없는 첫 segment는 proxy가 `/en/...`으로 rewrite해 catch-all에서 404 처리한다.
 
@@ -67,15 +68,16 @@
 
 ## 검증
 
-- `test-pwa-seo.ts`: title 49자(HTML escape 포함), description 158자, JSON-LD 5타입, WebApplication 무료 Offer, Person 이메일, ImageObject 1200×630, manifest 3아이콘, OG 63KB, sitemap 3 URL, robots host, canonical/hreflang 일치, 3 로케일 `<html lang>`.
+- `test-pwa-seo.ts`: title 49자(HTML escape 포함), description 158자, JSON-LD 5타입, WebApplication 무료 Offer, Person 이메일, ImageObject 1200×630, manifest 3아이콘, OG 63KB, sitemap 6 URL, robots host, canonical/hreflang 일치, 3 로케일 `<html lang>`.
 - `test-refinements.ts`: 1920px 레이아웃과 홈 모달, PNG 품질 숨김, 단일 구분선, 모바일 390px.
+- `test-pwa-guide.ts`: `/pwa`, `/ko/pwa`, `/ja/pwa` canonical/hreflang, sitemap 6 URL, install card 3개, 모바일 overflow, 언어 전환.
 - `test-flagship.ts`: HEIC·저장 옵션·다국어·다운로드 회귀.
-- Vercel 프로덕션 배포에서 `/`, `/ko`, `/ja`, sitemap, robots, OG, 아이콘 200. CSP에 `upgrade-insecure-requests`, HSTS, X-Frame-Options DENY, X-Content-Type-Options nosniff가 포함된다. Analytics/Speed Insights 스크립트도 200이다.
-- 커스텀 도메인 `photo.hyns.dev` 연결 전이라 실제 도메인 기준 색인·Search Console 확인은 남아 있다.
+- Vercel 프로덕션 배포에서 `/`, `/ko`, `/ja`, `/pwa`, `/ko/pwa`, `/ja/pwa`, sitemap, robots, OG, 아이콘 200. CSP에 `upgrade-insecure-requests`, HSTS, X-Frame-Options DENY, X-Content-Type-Options nosniff가 포함된다. Analytics/Speed Insights 스크립트도 200이다.
+- `photo.hyns.dev`는 연결되어 있다. Search Console·Naver 소유 확인과 실제 색인 확인만 남아 있다.
 
 ## 남은 위험
 
-- Search Console·Naver Search Advisor 소유 확인 코드는 아직 넣지 않았다. 도메인 연결 후 사용자가 발급해 metadata `verification`에 추가해야 한다.
+- Search Console·Naver Search Advisor 소유 확인 코드는 아직 넣지 않았다. 도메인이 연결됐으므로 사용자가 발급해 metadata `verification`에 추가해야 한다.
 - Twitter/X handle이 없어 `twitter:site`·`twitter:creator`는 넣지 않았다. 계정이 생기면 추가한다.
 - OG 이미지는 영어 카피 하나만 있다. KO/JA 전용 OG 이미지가 필요하면 `og:image`를 locale별로 분기한다.
 - `unsafe-eval`은 HEIC 디코더 때문에 필요하다. HEIC 디코더를 eval 없는 빌드로 교체하면 제거할 수 있다.

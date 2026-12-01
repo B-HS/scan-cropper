@@ -46,6 +46,12 @@ export default function manifest(): MetadataRoute.Manifest {
                 url: '/',
                 icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
             },
+            {
+                name: 'Install guide',
+                short_name: 'Install',
+                url: '/pwa',
+                icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+            },
         ],
     }
 }

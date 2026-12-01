@@ -1,14 +1,14 @@
 'use client'
 
 import { useRef, useState, type ChangeEvent, type FC, type MouseEvent } from 'react'
-import { ImagePlus, Loader2, RotateCcw, ScanLine } from 'lucide-react'
+import { ImagePlus, Loader2, RotateCcw, ScanLine, Download } from 'lucide-react'
 import { toast } from 'sonner'
 import { CornerEditor } from '@features/corner-editor/corner-editor'
 import { PhotoDropzone } from '@features/photo-dropzone/photo-dropzone'
 import { SavePanel } from '@features/save-panel/save-panel'
 import { INITIAL_INSET_RATIO, MAX_UPLOAD_MB, SCAN_MODES, type ScanMode } from '@shared/constants/scanner'
 import { IMAGE_LOAD_ERROR_KEY, SCAN_ERROR_KEY } from '@shared/i18n/error-keys'
-import { LOCALE_PATH, type Locale } from '@shared/i18n/locale'
+import { LOCALE_PATH, localizedPath, type Locale } from '@shared/i18n/locale'
 import type { TranslationKey } from '@shared/i18n/messages/en'
 import { SCAN_MODE_KEY } from '@shared/i18n/scan-mode-keys'
 import { useI18n } from '@shared/i18n/use-i18n'
@@ -17,10 +17,11 @@ import type { Point } from '@shared/lib/geometry'
 import { loadImageFile, readCanvasImage } from '@shared/lib/image'
 import { IMAGE_FILE_ACCEPT } from '@shared/lib/image-format'
 import { scanImage } from '@shared/lib/scan'
-import { REPOSITORY_URL } from '@shared/seo/site'
 import type { LoadedImage, RgbaImage } from '@shared/types/image'
+import { BrandMark } from '@shared/ui/brand-mark'
 import { Button } from '@shared/ui/button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
+import { GitHubLink } from '@shared/ui/github-link'
 import { LanguageSwitcher } from '@shared/ui/language-switcher'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SeoContent } from '@widgets/seo-content/seo-content'
@@ -235,43 +236,11 @@ export const DocumentScanner: FC = () => {
 
             <header className='sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-md'>
                 <div className='mx-auto flex h-12 w-full max-w-[1600px] items-center justify-between gap-3 px-3 sm:px-4 wide-flush-left wide-flush-right'>
-                    <a
-                        href={LOCALE_PATH[locale]}
-                        aria-label={t('brand.name')}
-                        onClick={handleBrandClick}
-                        className='flex min-w-0 items-center gap-2 text-left transition-opacity hover:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-scan'>
-                        <span className='grid size-6 shrink-0 place-items-center rounded-[2px] bg-foreground text-background'>
-                            <svg
-                                viewBox='0 0 24 24'
-                                aria-hidden='true'
-                                className='size-3.5'
-                                fill='none'
-                                stroke='currentColor'
-                                strokeWidth='1.9'
-                                strokeLinecap='round'
-                                strokeLinejoin='round'>
-                                <path d='M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4' />
-                                <rect x='9' y='9' width='6' height='6' rx='1' />
-                            </svg>
-                        </span>
-                        <span className='max-w-[9rem] text-[10px] leading-[1.15] font-semibold tracking-[0.16em] text-foreground uppercase sm:max-w-none'>
-                            Photo Scanner <span className='text-scan'>&</span> Cropper
-                        </span>
-                        <span className='hidden text-[9px] tracking-[0.16em] text-muted-foreground uppercase md:inline'>{t('brand.tagline')}</span>
-                    </a>
+                    <BrandMark href={LOCALE_PATH[locale]} onClick={handleBrandClick} />
 
                     <div className='flex shrink-0 items-center gap-1'>
                         <LanguageSwitcher onLocaleChange={handleLocaleChange} />
-                        <a
-                            href={REPOSITORY_URL}
-                            target='_blank'
-                            rel='noopener noreferrer'
-                            aria-label={t('header.repository')}
-                            className='grid size-7 place-items-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-scan'>
-                            <svg viewBox='0 0 24 24' aria-hidden='true' className='size-3.5' fill='currentColor'>
-                                <path d='M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.16-.02-2.1-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.25 5.69.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .3.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z' />
-                            </svg>
-                        </a>
+                        <GitHubLink label={t('header.repository')} />
                         {source && (
                             <>
                                 <span aria-hidden='true' className='mx-1 h-4 w-px bg-border' />
@@ -378,6 +347,12 @@ export const DocumentScanner: FC = () => {
                                     </span>
                                 </h1>
                                 <p className='mt-6 max-w-[48ch] text-[13px] leading-6 text-muted-foreground'>{t('hero.description')}</p>
+                                <a
+                                    href={localizedPath(locale, '/pwa')}
+                                    className='mt-4 inline-flex items-center gap-1.5 text-[10px] tracking-[0.08em] text-muted-foreground uppercase transition-colors hover:text-foreground'>
+                                    <Download className='size-3' />
+                                    {t('pwa.guideLink')}
+                                </a>
                             </div>
 
                             <ul className='mt-12 grid border-t border-border sm:grid-cols-3'>

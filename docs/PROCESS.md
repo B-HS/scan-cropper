@@ -2,70 +2,9 @@
 
 ## 목표
 
-Bun + Next.js 기반 문서 스캐너. 사진을 올리고 네 꼭짓점을 드래그하면 OpenCV-Document-Scanner 의 `four_point_transform` 방식으로 원근을 보정해 평평한 스캔본을 만들고 PNG/JPG 로 저장한다.
+Bun + Next.js 기반 문서 스캐너. 사진을 올리고 네 꼭짓점을 드래그하면 원근을 보정해 평평한 스캔본을 만들고 PNG/JPG로 저장한다.
 
-## 체크리스트
-
-- [x] 참조 레포(`andrewdcampbell/OpenCV-Document-Scanner`)의 `order_points` · `four_point_transform` · 흑백 보정 파이프라인 확인
-- [x] Bun + Next.js 16 + TypeScript + Tailwind v4 + shadcn/ui 스캐폴드, React Compiler 활성화
-- [x] 코너 정렬 · 호모그래피 · 역방향 워프 · 보정 파이프라인 구현
-- [x] 코어 로직 `bun test` 단위 테스트 12개
-- [x] 업로드 · 4점 드래그 캔버스 · 스캔 결과 · 다운로드 UI 구현
-- [x] 타입체크 · 린트 · 테스트 · 프로덕션 빌드 검증
-- [x] 실제 브라우저에서 업로드-드래그-스캔-저장 흐름 확인
-- [x] README · docs 기록, Git 초기화 및 커밋
-
-## 결정
-
-- 원근 변환은 OpenCV.js 를 싣지 않고 순수 TypeScript 로 구현한다. `orderPoints` 는 참조 레포와 동일하게 x 정렬 → 좌측 두 점 y 정렬 → 좌상단에서의 거리로 우측 점을 구분한다. `four_point_transform` 의 목적지 크기 계산도 참조 레포와 같은 거리 공식을 쓴다.
-- 호모그래피는 8x8 선형 시스템을 가우스-조던 소거로 풀고, 목적지 → 원본 역방향 매핑에 이중선형 보간을 쓴다.
-- 참조 레포의 흑백 파이프라인(그레이스케일 → 언샤프 → 가우시안 적응형 임계값)을 그대로 옮겨 `흑백` 모드로 제공한다. 기본 모드는 색 보존을 위해 `컬러`.
-- 이미지는 서버로 보내지 않는다. 업로드/변환/저장 모두 브라우저 메모리에서 처리하고 결과는 파일 다운로드로 저장한다.
-- 입력 이미지는 긴 변 3000px 로 제한하고, 출력은 1200만 화소로 제한해 모바일 메모리 폭주를 막는다.
-- FSD 변형 구조(`app → widgets → features → shared`)를 따르고, 컴포넌트는 1파일 1export 로 둔다.
-- Bun 은 패키지 매니저·테스트 러너로 사용한다. Next.js CLI 실행은 프레임워크 기본 경로를 따른다.
-- 결과 패널은 스캔된 모드(`resultMode`)를 따로 보관해, 모드 전환 중 이전 결과의 라벨과 새 모드가 섞이지 않게 한다.
-- 미리보기는 결과 픽셀을 캔버스에 직접 `putImageData` 해 그린다. React state 에는 DOM 캔버스를 넣지 않아 React Compiler 불변성 규칙을 지킨다.
-
-## 검증 기록
-
-| 날짜       | 검증         | 명령 또는 도구             | 결과                       |
-| ---------- | ------------ | -------------------------- | -------------------------- |
-| 2026-12-01 | 단위 테스트  | `bun test`                 | 12 pass, 0 fail            |
-| 2026-12-01 | 타입 검사    | `bun run typecheck`        | 오류 없음                  |
-| 2026-12-01 | 린트         | `bun run lint`             | 오류·경고 없음             |
-| 2026-12-01 | 포맷         | `bun run format:check`     | 통과                       |
-| 2026-12-01 | 빌드         | `bun run build`            | 정적 라우트 4개 생성, 성공 |
-| 2026-12-01 | 브라우저 E2E | Playwright 1.65.1 + Chrome | 통과                       |
-| 2026-12-01 | 모바일       | Playwright 390×844         | 가로 스크롤 없음           |
-
-### 브라우저 E2E
-
-- 합성 문서 사진 1600×1200을 업로드하고 네 핸들을 페이지 모서리로 드래그.
-- 컬러 결과 609×838 생성, 미리보기 픽셀 알파 255.
-- 흑백 전환 후 자동 재스캔, 중앙 픽셀 R=G=B, 모드 버튼 `aria-pressed` 확인.
-- PNG `sample-photo-scan.png`, JPG `sample-photo-scan.jpg` 다운로드, 두 파일 모두 609×838.
-- 콘솔 오류 0건, 페이지 오류 0건, 외부 네트워크 요청 0건.
-- 모바일 390×844에서 가로 오버플로 없음.
-
-### 성능 측정
-
-Bun 1.4.5, 개발 기기. 2400×3200 입력(7.68MP) → 2241×2920 결과.
-
-- 컬러 약 102ms
-- 그레이스케일 약 139ms
-- 흑백 약 618ms
-
-### 참조
-
-- URL: https://github.com/andrewdcampbell/OpenCV-Document-Scanner
-- 커밋: `d3683eba1baf7f0dc7bbe6299352777440b91dbf` (2021-01-13)
-- 확인일: 2026-12-01
-
-## Git
-
-- `main` 브랜치로 저장소를 초기화하고 초기 커밋을 남겼다.
-- 원격 저장소가 없어 push는 수행하지 않았다.
+초기 구현 기록은 [2026-12-01-initial-scanner.md](./history/2026-12-01-initial-scanner.md)에 있다.
 
 ## 포맷 지원 확장 (2026-12-01)
 
@@ -289,3 +228,45 @@ Bun 1.4.5, 개발 기기. 2400×3200 입력(7.68MP) → 2241×2920 결과.
 
 - `dev`에 후속 커밋을 만들고 `prod`로 fast-forward한 뒤 두 브랜치를 push한다.
 - Vercel 프로젝트 `scan-cropper`는 `B-HS/scan-cropper`에 연결되어 있다.
+
+## 모바일 성능·PWA 안내 페이지 (2026-12-01)
+
+### 체크리스트
+
+- [x] 코너 에디터를 배경/오버레이 두 캔버스로 분리해 원본 이미지를 한 번만 그리도록 변경
+- [x] 포인터 이동을 `requestAnimationFrame`으로 합치고 pointer end에서 flush
+- [x] 3× 루페의 `imageSmoothingEnabled`를 끄고 배경 캔버스 재사용
+- [x] `/pwa`, `/ko/pwa`, `/ja/pwa` 설치 안내 페이지와 metadata·canonical·hreflang
+- [x] 홈 히어로의 Install app 링크, PWA 페이지 헤더·CTA·뒤로 링크
+- [x] sitemap 6 URL, manifest Install shortcut, SW `CORE_PAGES`에 PWA 페이지 추가
+- [x] 서비스 워커 설치의 404 body drain·timeout·동시성·immutable 경로 캐시 수정
+- [x] PWA/SEO·PWA guide·performance E2E, 빌드·배포
+
+### 결정
+
+- 배경 캔버스는 `displaySize * DPR` 픽셀로 한 번만 원본을 그린다. 오버레이 캔버스는 투명하게 두고 dimming·폴리곤·핸들·루페만 매 프레임 다시 그린다.
+- `onChange`는 rAF로 코얼레싱해 포인터 이벤트마다 부모 상태를 갱신하지 않는다. pointer end에서 마지막 좌표를 flush한다.
+- 루페는 정확한 픽셀을 보여 주기 위해 smoothing을 끈다. 원본 캔버스의 작은 영역만 3×로 그리므로 비용이 작다.
+- PWA 안내 페이지는 iOS Safari의 Share → Add to Home Screen, Android Chrome의 Install app, 데스크톱 Chrome/Edge의 주소창 설치를 구분해 설명한다.
+- PWA 페이지의 canonical/hreflang은 `/pwa`, `/ko/pwa`, `/ja/pwa`를 사용한다. sitemap에 6 URL을 넣고 manifest shortcut과 SW core page에도 추가한다.
+- 사이트 footer는 만들지 않고, 홈 히어로의 Install app 링크와 PWA 페이지의 Open the scanner/Back 링크로 연결한다.
+- 서비스 워커는 non-ok 응답 body를 cancel해 404가 연결을 점유하지 않게 한다. 자산 fetch는 8초 timeout, 6 concurrency로 제한한다.
+- Vercel의 `/_next/static/immutable/` 경로를 위해 `sw-assets.json`의 원본 경로와 immutable 변형을 모두 시도하고, 각 HTML에서 실제 `/_next/static/` URL을 추출해 캐시한다.
+
+### 검증
+
+| 날짜       | 검증           | 도구                                | 결과                                                                          |
+| ---------- | -------------- | ----------------------------------- | ----------------------------------------------------------------------------- |
+| 2026-12-01 | PWA guide E2E  | Playwright + Chrome                 | `/pwa`, `/ko/pwa`, `/ja/pwa`, sitemap 6, install card 3, 모바일 overflow 없음 |
+| 2026-12-01 | 성능 E2E       | Playwright 1440×1000, 390×844       | 배경 캔버스 826px, desktop drag 1720ms, mobile drag 1524ms, 오류 0건          |
+| 2026-12-01 | 오프라인 guide | Playwright `setOffline`             | 오프라인 `/pwa` 렌더와 스크린샷 표시, 오프라인 홈 스캔 유지                   |
+| 2026-12-01 | 단위·정적 검사 | `bun test`, typecheck, lint, format | 35 pass, 오류 없음                                                            |
+| 2026-12-01 | 프로덕션 빌드  | `bun run build`                     | 성공, PWA 자산 34개, `/pwa` 정적 라우트                                       |
+
+- 실제 iPhone Safari의 체감 성능은 배포 후 사용자가 직접 확인해야 한다. 자동 E2E는 Chrome 모바일 뷰포트에서 두 캔버스·rAF·루페 렌더를 검증한다.
+- 자세한 내용: `docs/memory/mobile-performance.md`, `docs/memory/pwa-offline.md`, `docs/quality-assurance/scanframe.md`.
+
+### Git·배포
+
+- `dev`에 성능·PWA 안내 커밋을 만들고 `prod`로 fast-forward한 뒤 push한다.
+- `photo.hyns.dev` 프로덕션 배포에 반영한다.

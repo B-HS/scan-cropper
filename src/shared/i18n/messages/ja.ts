@@ -12,6 +12,39 @@ export const ja: Record<TranslationKey, string> = {
     'header.loadingPhoto': '読み込み中',
     'header.repository': 'GitHub リポジトリ',
     'language.label': '言語',
+    'pwa.metaTitle': 'アプリをインストール — Photo Scanner & Cropper',
+    'pwa.metaDescription':
+        'iPhone、Android、デスクトップに Photo Scanner & Cropper をインストール。アプリのように開き、初回訪問後はオフラインでも動作し、写真は端末内で処理されます。',
+    'pwa.eyebrow': 'インストール',
+    'pwa.title': 'スキャナーをアプリのように使う。',
+    'pwa.intro':
+        'Photo Scanner & Cropper をホーム画面またはデスクトップに追加します。ブラウザのUIなしで開き、初回訪問後はオフラインでも動作し、すべての写真は端末内で処理されます。',
+    'pwa.installTitle': '端末を選択',
+    'pwa.ios.title': 'iPhone・iPad',
+    'pwa.ios.step1': 'Safari で photo.hyns.dev を開きます。',
+    'pwa.ios.step2': '共有ボタンをタップします。',
+    'pwa.ios.step3': 'ホーム画面に追加を選び、追加をタップします。',
+    'pwa.ios.note': 'iOS でホーム画面に追加できるのは Safari です。他の iOS ブラウザでは表示されない場合があります。',
+    'pwa.android.title': 'Android',
+    'pwa.android.step1': 'Chrome で photo.hyns.dev を開きます。',
+    'pwa.android.step2': '右上の3点メニューをタップします。',
+    'pwa.android.step3': 'アプリをインストール または ホーム画面に追加 を選びます。',
+    'pwa.android.note': 'インストール バナーが表示されたら インストール をタップします。',
+    'pwa.desktop.title': 'デスクトップ',
+    'pwa.desktop.step1': 'Chrome または Edge で photo.hyns.dev を開きます。',
+    'pwa.desktop.step2': 'アドレスバーのインストール アイコンをクリックします。',
+    'pwa.desktop.step3': 'インストール を選びます。',
+    'pwa.desktop.note': 'デスクトップの Firefox と Safari はこの PWA をインストールしません。通常のタブでも使用できます。',
+    'pwa.offline.title': 'オフラインと更新',
+    'pwa.offline.body':
+        '初回訪問でアプリをブラウザのキャッシュに保存します。保存が完了すると、ネットワークなしでスキャンできます。新しいデプロイは次回のオンライン訪問で反映されます。',
+    'pwa.privacy.title': 'プライバシー第一',
+    'pwa.privacy.body': 'デコード、遠近補正、補正、エンコードはタブ内で実行されます。アップロード先もクラウド処理もありません。',
+    'pwa.open': 'スキャナーを開く',
+    'pwa.back': 'スキャナーに戻る',
+    'pwa.guideLink': 'アプリをインストール',
+    'pwa.note': 'インストールの案内はブラウザが提供します。ブラウザやバージョンによって文言が異なる場合があります。',
+    'pwa.screenshotAlt': 'スマートフォンの Photo Scanner & Cropper ホーム画面',
     'hero.badge': '100% ブラウザ内処理 · アップロードなし',
     'hero.titleLine1': '斜めから撮った書類も、',
     'hero.titleAccent': '4点',
@@ -94,7 +127,8 @@ export const ja: Record<TranslationKey, string> = {
     'seo.introSecondary':
         'レシート、契約書、本のページ、ホワイトボードなど、斜めから撮った書類に使えます。4点の遠近変換で傾きを除き、PNGまたはJPGで保存できる画像にします。',
     'seo.step1.title': '写真をドロップ',
-    'seo.step1.body': 'JPG、PNG、WEBP、AVIF、HEIC、TIFF、BMP、GIF、ICO ファイルを選択するか、ページにドラッグします。最大40MBまで対応します。',
+    'seo.step1.body':
+        'JPG、PNG、WEBP、AVIF、HEIC、TIFF、SVG、TGA、PNM、QOI、HDR、JXL、JP2、BMP、GIF、ICO ファイルを選択するか、ページにドラッグします。最大40MBまで対応します。',
     'seo.step2.title': '四隅を合わせる',
     'seo.step2.body': '書類の各角にハンドルをドラッグします。ドラッグ中は3倍ルーペで正確なピクセルを確認でき、方向キーで微調整できます。',
     'seo.step3.title': '遠近を補正',
@@ -107,7 +141,7 @@ export const ja: Record<TranslationKey, string> = {
         'アップロード先もクラウド処理もありません。画像はブラウザタブ内でデコード、変形、補正、エンコードされます。初回訪問後はオフラインでも使用できます。',
     'seo.detail2.title': '形式と出力',
     'seo.detail2.body':
-        '一般的な形式はブラウザが直接デコードします。HEICとTIFFは必要に応じて同梱のデコーダーで処理します。出力は選択した解像度のきれいなPNG、または品質を調整したJPGです。',
+        '一般的な形式はブラウザが直接デコードします。HEIC、TIFF、SVG、TGA、PNM、QOI、HDR、SVGZ は必要に応じて同梱のデコーダーやラスタライザーで処理します。出力は選択した解像度のきれいなPNG、または品質を調整したJPGです。',
     'seo.detail3.title': '読みやすいページのために',
     'seo.detail3.body':
         '白黒モードはガウス適応しきい値で紙とインクを分離します。芸術的なフィルターや写真補正ではなく、テキスト書類のための機能です。',
@@ -118,7 +152,8 @@ export const ja: Record<TranslationKey, string> = {
     'seo.tipsBody':
         'ページをフレームいっぱいに入れ、強い影を避け、4つのハンドルを紙の縁の内側に置きます。角が見えにくいときはルーペを合わせ、方向キーで1ピクセルずつ調整します。角を変えたら再スキャンして、プレビューと保存結果を一致させます。',
     'seo.formatsTitle': '対応入力形式',
-    'seo.formatsBody': 'JPG、PNG、WEBP、AVIF、HEIC/HEIF、TIFF、BMP、GIF、ICO。SVG、PDF、RAW、PSD、JPEG 2000 は入力として対応していません。',
+    'seo.formatsBody':
+        'JPG、PNG、WEBP、AVIF、HEIC/HEIF、TIFF、SVG/SVGZ、TGA、PNM/PAM、QOI、HDR、JXL、JP2、BMP、GIF、ICO。RAW、PSD、PDF は入力として対応していません。',
     'seo.contact': 'お問い合わせ:',
     'errors.loadDecodeTooLarge': '画像が大きすぎてデコードできません。',
     'errors.loadSvgFailed': 'SVGを描画できませんでした。PNGに変換してください。',

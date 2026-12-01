@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import type { Metadata, Viewport } from 'next'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
-import { DEFAULT_LOCALE, isLocale, LOCALES, type Locale } from '@shared/i18n/locale'
+import { LOCALES, resolveLocale } from '@shared/i18n/locale'
 import { buildMetadata, buildViewport } from '@shared/seo/metadata'
 import { AppToaster } from '@shared/ui/app-toaster'
 import { PwaRegistration } from '@shared/ui/pwa-registration'
@@ -12,8 +12,6 @@ type LocaleLayoutProps = {
     children: ReactNode
     params: Promise<{ locale: string }>
 }
-
-const resolveLocale = (value: string): Locale => (isLocale(value) ? value : DEFAULT_LOCALE)
 
 export const generateStaticParams = () => LOCALES.map((locale) => ({ locale }))
 

@@ -10,6 +10,40 @@ export const en = {
     'header.loadingPhoto': 'Loading',
     'header.repository': 'GitHub repository',
     'language.label': 'Language',
+    'pwa.metaTitle': 'Install the app — Photo Scanner & Cropper',
+    'pwa.metaDescription':
+        'Install Photo Scanner & Cropper on iPhone, Android, or desktop. It opens like an app, works offline after the first visit, and keeps every photo on your device.',
+    'pwa.eyebrow': 'Install',
+    'pwa.title': 'Use the scanner like an app.',
+    'pwa.intro':
+        'Add Photo Scanner & Cropper to your home screen or desktop. It opens without browser chrome, keeps working offline after the first visit, and still processes every photo on your device.',
+    'pwa.installTitle': 'Choose your device',
+    'pwa.ios.title': 'iPhone and iPad',
+    'pwa.ios.step1': 'Open photo.hyns.dev in Safari.',
+    'pwa.ios.step2': 'Tap the Share button.',
+    'pwa.ios.step3': 'Choose Add to Home Screen, then Add.',
+    'pwa.ios.note': 'On iOS, Add to Home Screen is available in Safari. Other iOS browsers may not show it.',
+    'pwa.android.title': 'Android',
+    'pwa.android.step1': 'Open photo.hyns.dev in Chrome.',
+    'pwa.android.step2': 'Tap the three-dot menu.',
+    'pwa.android.step3': 'Choose Install app or Add to Home screen.',
+    'pwa.android.note': 'If the install banner appears, tap Install.',
+    'pwa.desktop.title': 'Desktop',
+    'pwa.desktop.step1': 'Open photo.hyns.dev in Chrome or Edge.',
+    'pwa.desktop.step2': 'Click the install icon in the address bar.',
+    'pwa.desktop.step3': 'Choose Install.',
+    'pwa.desktop.note': 'Firefox and Safari on desktop do not install this PWA. The app still works in a normal tab.',
+    'pwa.offline.title': 'Offline and updates',
+    'pwa.offline.body':
+        'The first visit stores the app in the browser cache. Once that finishes, scanning works without a network. A new deployment is picked up on the next online visit.',
+    'pwa.privacy.title': 'Private by design',
+    'pwa.privacy.body':
+        'Decoding, perspective correction, enhancement and encoding run in the tab. There is no upload endpoint and no cloud processing.',
+    'pwa.open': 'Open the scanner',
+    'pwa.back': 'Back to the scanner',
+    'pwa.guideLink': 'Install app',
+    'pwa.note': 'The install prompt is provided by the browser. Labels can differ by browser and version.',
+    'pwa.screenshotAlt': 'Photo Scanner & Cropper home screen on a phone',
     'hero.badge': '100% in-browser · no upload',
     'hero.titleLine1': 'Even a tilted document,',
     'hero.titleAccent': 'four points',
@@ -93,7 +127,8 @@ export const en = {
     'seo.introSecondary':
         'Use it for receipts, contracts, book pages, whiteboards, or any document photographed at an angle. The four-point perspective transform removes the tilt and produces an image you can keep as PNG or JPG.',
     'seo.step1.title': 'Drop a photo',
-    'seo.step1.body': 'Choose a JPG, PNG, WEBP, AVIF, HEIC, TIFF, BMP, GIF, or ICO file, or drag it onto the page. Files up to 40 MB are supported.',
+    'seo.step1.body':
+        'Choose a JPG, PNG, WEBP, AVIF, HEIC, TIFF, SVG, TGA, PNM, QOI, HDR, JXL, JP2, BMP, GIF, or ICO file, or drag it onto the page. Files up to 40 MB are supported.',
     'seo.step2.title': 'Place four corners',
     'seo.step2.body':
         'Drag a handle to each corner of the document. The 3× loupe shows the exact pixels while you drag, and the arrow keys make fine adjustments.',
@@ -108,7 +143,7 @@ export const en = {
         'There is no upload endpoint and no cloud processing. Images are decoded, warped, enhanced, and encoded in the browser tab. The app also works offline after the first visit.',
     'seo.detail2.title': 'Formats and output',
     'seo.detail2.body':
-        'Native browser decoding covers the common formats. HEIC and TIFF fall back to bundled decoders when needed. Output is a clean PNG or a quality-controlled JPG at the resolution you choose.',
+        'Native browser decoding covers the common formats. HEIC, TIFF, SVG, TGA, PNM, QOI, HDR and SVGZ are handled by the bundled decoders or rasterizer when needed. Output is a clean PNG or a quality-controlled JPG at the resolution you choose.',
     'seo.detail3.title': 'Built for readable pages',
     'seo.detail3.body':
         'The black-and-white mode uses a Gaussian adaptive threshold to separate paper from ink. It is designed for text documents, not for artistic filters or photo retouching.',
@@ -119,7 +154,8 @@ export const en = {
     'seo.tipsBody':
         'Fill the frame with the page, avoid harsh shadows, and keep the four handles just inside the paper edge. If a corner is hard to see, drag the loupe over it and use the arrow keys for a one-pixel adjustment. Rescan after changing the corners so the export matches the preview.',
     'seo.formatsTitle': 'Supported input formats',
-    'seo.formatsBody': 'JPG, PNG, WEBP, AVIF, HEIC/HEIF, TIFF, BMP, GIF, and ICO. SVG, PDF, RAW, PSD, and JPEG 2000 are not supported as inputs.',
+    'seo.formatsBody':
+        'JPG, PNG, WEBP, AVIF, HEIC/HEIF, TIFF, SVG/SVGZ, TGA, PNM/PAM, QOI, HDR, JXL, JP2, BMP, GIF, and ICO. RAW, PSD, and PDF are not supported as inputs.',
     'seo.contact': 'Questions or feedback:',
     'errors.loadDecodeTooLarge': 'The image is too large to decode.',
     'errors.loadSvgFailed': 'Could not render this SVG. Convert it to PNG and try again.',

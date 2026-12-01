@@ -18,6 +18,14 @@ export const LOCALE_URL: Record<Locale, string> = {
     ja: `${SITE_URL}/ja`,
 }
 
+export const localePageUrl = (locale: Locale, path: string) => {
+    if (path === '/') {
+        return LOCALE_URL[locale]
+    }
+
+    return `${LOCALE_URL[locale]}${path}`
+}
+
 export const OG_LOCALE: Record<Locale, string> = {
     en: 'en_US',
     ko: 'ko_KR',

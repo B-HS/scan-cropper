@@ -6,7 +6,7 @@
 
 **A four-point document scanner that turns a tilted photo into a flat scan — entirely in your browser.**
 
-[Open the app](https://photo.hyns.dev) · [Source](https://github.com/B-HS/scan-cropper) · [Features](#features) · [Formats](#formats) · [Development](#development)
+[Open the app](https://photo.hyns.dev) · [Install guide](https://photo.hyns.dev/pwa) · [Source](https://github.com/B-HS/scan-cropper) · [Features](#features) · [Formats](#formats) · [Development](#development)
 
 </div>
 
@@ -20,7 +20,7 @@ Drop a photo, drag a handle to each corner of the page, and scan. The four-point
 - **Color, gray and B&W** — adaptive thresholding for paper and text, with color and grayscale modes for everything else
 - **Save control** — original/75/50/25% resolution, custom width, PNG or JPG, JPG quality, exact encoded size, output preview, rotation, flip and file name
 - **Wide format support** — JPEG, PNG, WebP, AVIF, HEIC/HEIF, TIFF, GIF, BMP, ICO, SVG, TGA, PNM, QOI and HDR; JPEG XL and JPEG 2000 when the browser can decode them
-- **Private by design** — no upload endpoint and no cloud processing; the app installs as a PWA and keeps working offline after the first visit
+- **Private by design** — no upload endpoint and no cloud processing; the app installs as a PWA, keeps working offline after the first visit, and includes an install guide for iPhone, Android and desktop
 - **Three languages** — English, Korean and Japanese with locale URLs, canonical links, hreflang and localized metadata
 
 ## Formats

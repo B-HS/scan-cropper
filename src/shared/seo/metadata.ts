@@ -1,16 +1,15 @@
 import type { Metadata, Viewport } from 'next'
 import { DEFAULT_LOCALE, LOCALES, type Locale } from '@shared/i18n/locale'
 import { MESSAGES } from '@shared/i18n/messages'
-import { AUTHOR_NAME, LOCALE_URL, OG_IMAGE_HEIGHT, OG_IMAGE_PATH, OG_IMAGE_WIDTH, OG_LOCALE, SEO_KEYWORDS, SITE_NAME, SITE_URL } from './site'
+import { AUTHOR_NAME, localePageUrl, OG_IMAGE_HEIGHT, OG_IMAGE_PATH, OG_IMAGE_WIDTH, OG_LOCALE, SEO_KEYWORDS, SITE_NAME, SITE_URL } from './site'
 
-export const buildMetadata = (locale: Locale): Metadata => {
+const buildPageMetadata = (locale: Locale, path: string, title: string, description: string): Metadata => {
     const messages = MESSAGES[locale]
-    const title = messages['seo.title']
-    const description = messages['seo.description']
-    const ogAlt = messages['seo.ogAlt']
-    const languages: Record<string, string> = Object.fromEntries(LOCALES.map((value) => [value, LOCALE_URL[value]]))
-    languages['x-default'] = LOCALE_URL[DEFAULT_LOCALE]
+    const pageUrl = localePageUrl(locale, path)
+    const languages: Record<string, string> = Object.fromEntries(LOCALES.map((value) => [value, localePageUrl(value, path)]))
+    languages['x-default'] = localePageUrl(DEFAULT_LOCALE, path)
     const alternateLocale = LOCALES.filter((value) => value !== locale).map((value) => OG_LOCALE[value])
+    const ogAlt = messages['seo.ogAlt']
 
     return {
         metadataBase: new URL(SITE_URL),
@@ -23,12 +22,12 @@ export const buildMetadata = (locale: Locale): Metadata => {
         category: 'Utilities',
         keywords: SEO_KEYWORDS[locale],
         alternates: {
-            canonical: LOCALE_URL[locale],
+            canonical: pageUrl,
             languages,
         },
         openGraph: {
             type: 'website',
-            url: LOCALE_URL[locale],
+            url: pageUrl,
             siteName: SITE_NAME,
             title,
             description,
@@ -84,6 +83,12 @@ export const buildMetadata = (locale: Locale): Metadata => {
         referrer: 'strict-origin-when-cross-origin',
     }
 }
+
+export const buildMetadata = (locale: Locale): Metadata =>
+    buildPageMetadata(locale, '/', MESSAGES[locale]['seo.title'], MESSAGES[locale]['seo.description'])
+
+export const buildPwaMetadata = (locale: Locale): Metadata =>
+    buildPageMetadata(locale, '/pwa', MESSAGES[locale]['pwa.metaTitle'], MESSAGES[locale]['pwa.metaDescription'])
 
 export const buildViewport = (): Viewport => ({
     width: 'device-width',

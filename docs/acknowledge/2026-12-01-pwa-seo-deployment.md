@@ -22,8 +22,8 @@
 
 - GitHub `B-HS/scan-cropper`가 `dev`와 `prod`를 가진다. 기본 브랜치는 `prod`다.
 - Vercel 프로젝트 `scan-cropper`(b-hs-projects)가 GitHub 저장소에 연결되어 있다.
-- 첫 프로덕션 배포는 `scan-cropper-mllu6kc6f-b-hs-projects.vercel.app`이며 `scan-cropper-zeta.vercel.app` alias가 붙어 있다.
-- Vercel SSO protection은 `all_except_custom_domains`다. preview alias는 보호되고, 사용자가 연결할 `photo.hyns.dev` 커스텀 도메인은 공개된다.
-- Vercel에서 `/`, `/sw.js`(4082B), `/manifest.webmanifest`(1214B), sitemap·robots·OG·icons가 200으로 응답했다. CSP·HSTS·X-Frame-Options가 적용됐고 Analytics/Speed Insights 스크립트도 200이다.
+- 프로덕션 URL은 `https://photo.hyns.dev`다. Vercel이 커스텀 도메인을 프로덕션에 alias했다.
+- preview alias `scan-cropper-zeta.vercel.app`는 SSO protection으로 보호되고, `photo.hyns.dev` 커스텀 도메인은 공개된다.
+- Vercel에서 `/`, `/ko`, `/ja`, `/pwa`, `/ko/pwa`, `/ja/pwa`, `/sw.js`, `/manifest.webmanifest`, sitemap·robots·OG·icons·스크린샷이 200으로 응답했다. CSP·HSTS·X-Frame-Options가 적용됐고 Analytics/Speed Insights 스크립트도 200이다.
 - `@vercel/otel` instrumentation은 `VERCEL=1`에서 등록된다. Observability Plus 유료 설정은 사용자가 필요할 때 켠다.
-- 커스텀 도메인 연결, Search Console/Naver 인증, Vercel Observability Plus 설정은 사용자가 처리한다.
+- Search Console/Naver 인증, Vercel Observability Plus 설정, 실제 iPhone Safari 설치·성능 확인은 사용자가 처리한다.

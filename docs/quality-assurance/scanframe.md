@@ -2,18 +2,20 @@
 
 ## 실행한 검증
 
-| 날짜       | 검증            | 명령 또는 도구                        | 결과                            |
-| ---------- | --------------- | ------------------------------------- | ------------------------------- |
-| 2026-12-01 | 단위 테스트     | `bun test`                            | 35 pass, 0 fail                 |
-| 2026-12-01 | 타입 검사       | `bun run typecheck`                   | 오류 없음                       |
-| 2026-12-01 | 린트            | `bun run lint`                        | 오류·경고 없음                  |
-| 2026-12-01 | 포맷            | `bun run format:check`                | 통과                            |
-| 2026-12-01 | 프로덕션 빌드   | `bun run build`                       | 정적 라우트 14개, PWA 자산 27개 |
-| 2026-12-01 | 브라우저 E2E    | Playwright 1.65.1 + Chrome, 1440×1000 | 통과                            |
-| 2026-12-01 | UI 회귀 E2E     | Playwright 1920×1080, 390×844         | 통과                            |
-| 2026-12-01 | PWA/SEO E2E     | Playwright + fetch                    | 통과                            |
-| 2026-12-01 | 오프라인 E2E    | Playwright `context.setOffline(true)` | PNG 스캔 성공                   |
-| 2026-12-01 | 모바일 레이아웃 | Playwright 390×844                    | 가로 스크롤 없음                |
+| 날짜       | 검증            | 명령 또는 도구                        | 결과                          |
+| ---------- | --------------- | ------------------------------------- | ----------------------------- |
+| 2026-12-01 | 단위 테스트     | `bun test`                            | 35 pass, 0 fail               |
+| 2026-12-01 | 타입 검사       | `bun run typecheck`                   | 오류 없음                     |
+| 2026-12-01 | 린트            | `bun run lint`                        | 오류·경고 없음                |
+| 2026-12-01 | 포맷            | `bun run format:check`                | 통과                          |
+| 2026-12-01 | 프로덕션 빌드   | `bun run build`                       | `/pwa` 라우트, PWA 자산 34개  |
+| 2026-12-01 | 브라우저 E2E    | Playwright 1.65.1 + Chrome, 1440×1000 | 통과                          |
+| 2026-12-01 | UI 회귀 E2E     | Playwright 1920×1080, 390×844         | 통과                          |
+| 2026-12-01 | PWA/SEO E2E     | Playwright + fetch                    | 통과                          |
+| 2026-12-01 | PWA guide E2E   | Playwright `/pwa` 3개 로케일          | 통과                          |
+| 2026-12-01 | 성능 E2E        | Playwright 드래그 80 step             | desktop 1720ms, mobile 1524ms |
+| 2026-12-01 | 오프라인 E2E    | Playwright `context.setOffline(true)` | PNG 스캔·PWA guide 렌더 성공  |
+| 2026-12-01 | 모바일 레이아웃 | Playwright 390×844                    | 가로 스크롤 없음              |
 
 ### 브라우저 E2E 상세
 
@@ -55,6 +57,15 @@
 - Vercel 배포: `vercel curl`(protection bypass)로 `/`, `/sw.js` 4082B, `/manifest.webmanifest` 1214B, `/sitemap.xml`, `/ko`, `/ja`, OG·아이콘 200 확인. CSP에 `upgrade-insecure-requests`, HSTS, X-Frame-Options DENY가 포함된다. `/_vercel/insights/script.js`와 `/_vercel/speed-insights/script.js`도 200이다.
 - Vercel preview alias는 SSO protection(`all_except_custom_domains`)으로 보호되고, 커스텀 도메인은 공개된다.
 
+### 2026-12-01 모바일 성능·PWA 안내 페이지
+
+- 코너 에디터는 배경 캔버스와 오버레이 캔버스를 분리했다. 1440×1000에서 배경 캔버스 폭 826px, 80-step 드래그 1720ms.
+- 390×844에서 80-step 드래그 1524ms, 드래그 중 3× 루페 스크린샷 확인. 두 캔버스·rAF·smoothing off 경로에서 콘솔·페이지 오류 0건.
+- `/pwa`, `/ko/pwa`, `/ja/pwa` 200. sitemap 6 URL, install card 3개, 모바일 가로 오버플로 없음.
+- 서비스 워커 install: static 34개, html 6개. non-ok body cancel·8초 timeout·6 concurrency로 404 연결 점유 문제를 해결했다.
+- 오프라인에서 `/pwa` h1과 스크린샷이 렌더링되고, 오프라인 홈 PNG 스캔이 유지된다.
+- Vercel `photo.hyns.dev`에서 `/`, `/ko`, `/ja`, `/pwa`, `/ko/pwa`, `/ja/pwa`, SW·manifest·sitemap·robots·OG·icons·analytics 스크립트 200.
+
 ### 성능 참고
 
 Bun 1.4.5, 개발 기기에서 2400×3200 입력(7.68MP)을 2241×2920 결과로 변환했을 때의 측정값이다. 브라우저 JIT과 기기 성능에 따라 달라질 수 있다.
@@ -76,6 +87,11 @@ Bun 1.4.5, 개발 기기에서 2400×3200 입력(7.68MP)을 2241×2920 결과로
 | Search Console 소유 확인 | Google·Naver 인증 코드                                      | 색인 상태를 직접 모니터링할 수 없다                     | 도메인 연결 전이라 인증 코드가 없다                                               | 도메인 연결 직후               |
 | KO/JA OG 이미지          | SNS 공유 언어별 카드                                        | 모든 언어가 영어 OG 이미지를 공유한다                   | 1200×630 영어 카드 하나로 시작했다                                                | 다국어 캠페인을 할 때          |
 | 실제 모바일 터치·확대경  | iOS·Android에서 핸들 드래그                                 | 터치에서 확대경 위치·크기 차이 가능                     | 물리 터치를 자동화하지 못했다                                                     | 모바일 배포 전                 |
+| iPhone Safari 성능       | 3000px 원본에서 3× 루페 드래그                              | 체감 렌즈 렉이 남을 수 있다                             | Chrome 모바일 뷰포트로 두 캔버스·rAF만 검증했다                                   | 배포 후 실기기 확인            |
+| PWA 설치 프롬프트        | iOS·Android 실제 설치                                       | 브라우저·버전별 문구와 동작 차이                        | 안내 페이지 텍스트와 링크만 검증했다                                              | 배포 후 실기기 확인            |
+| Vercel SW immutable      | Vercel 배포에서 오프라인 reload                             | immutable 경로 캐시 누락 가능                           | HTML 파싱과 immutable 변형 캐시로 보강했지만 라이브 오프라인 E2E는 배포 후 확인   | 배포 직후                      |
+| PWA guide 번역           | KO/JA 설치 안내                                             | 원어민 표현·브라우저 용어 차이                          | 직접 번역했고 원어민 리뷰를 거치지 않았다                                         | 배포 전                        |
+| PWA guide 스크린샷       | KO/JA PWA 페이지                                            | 영어 화면 스크린샷을 공유한다                           | 모바일 홈 한 장만 사용했다                                                        | 다국어 캠페인을 할 때          |
 | 대형 PNG 출력 인코딩     | 1200만 화소 결과를 PNG로 저장                               | 메인 스레드가 잠시 멈출 수 있다                         | Web Worker 인코딩은 초기 범위에서 제외했다                                        | 대형 스캔 지연 제보가 있을 때  |
 | 저장 설정 영속화         | 새로고침 후 저장 옵션                                       | 해상도·회전 등이 초기화된다                             | 현재 세션 상태로 유지하도록 설계했다                                              | 사용자 요구가 있을 때          |
 | 홈 이동 확인 기준        | 사진 로드 후 편집 없이 워드마크 클릭                        | 편집 내용이 없어도 손실 확인 모달이 뜬다                | 수정 사항을 꼭짓점·결과 변경으로 세분화하지 않고 로드된 사진 전체를 작업으로 본다 | 세분화 요구가 있을 때          |
@@ -102,8 +118,11 @@ Bun 1.4.5, 개발 기기에서 2400×3200 입력(7.68MP)을 2241×2920 결과로
 - CSP의 `unsafe-eval`은 HEIC 디코더 때문에 필요하다. 외부 script 출처는 제한했지만 eval 허용 자체는 공격 표면을 넓힌다.
 - 오프라인은 첫 방문의 서비스 워커 precache가 끝난 뒤부터 동작한다. 새 배포는 다음 온라인 방문에서 적용된다.
 - 편집 중 언어를 바꾸면 UI 문구만 바뀌고 URL은 원래 로케일에 남는다. 사진을 잃지 않기 위한 선택이며, 복사한 URL을 새로 열면 원래 로케일로 시작한다.
-- Vercel 프로젝트 연결·프로덕션 브랜치·도메인 연결은 첫 배포 후 실제 플랫폼에서 다시 확인해야 한다.
+- Vercel 프로덕션 브랜치가 `prod`인지 대시보드에서 확인해야 한다. `photo.hyns.dev`는 프로덕션 URL로 연결되어 있다.
 - JPEG XL과 JPEG 2000은 브라우저 네이티브 지원에 의존한다. 지원하지 않는 브라우저에서는 전용 오류가 난다.
 - SVG가 외부 리소스를 참조하면 캔버스가 taint되어 스캔이 실패할 수 있다. 로컬 rect SVG만 검증했다.
 - TGA 15/16비트·컬러맵, HDR RLE, PNM 16비트 경로는 단위 테스트가 부족하다. 필요해지면 샘플을 추가한다.
-- Vercel preview alias는 SSO protection으로 보호된다. 연결할 커스텀 도메인은 `all_except_custom_domains` 정책상 공개된다.
+- Vercel preview alias는 SSO protection으로 보호된다. `photo.hyns.dev` 커스텀 도메인은 공개되어 있다.
+- iPhone Safari 실기기에서 3× 루페 체감 성능은 아직 자동 측정하지 못했다. 두 캔버스·rAF 구조로 전체 이미지 재그리기를 제거했지만 실제 기기 확인이 필요하다.
+- PWA 설치 프롬프트와 홈 화면 아이콘 동작은 iOS·Android 브라우저 버전에 따라 다르다. 안내 페이지 문구와 실제 동작을 배포 후 확인해야 한다.
+- Vercel의 `immutable` 경로는 SW가 HTML 파싱과 변형 URL로 보강했지만, 라이브 오프라인 reload E2E를 배포 후 실행해야 한다.

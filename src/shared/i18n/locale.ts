@@ -10,6 +10,16 @@ export const LOCALE_PATH: Record<Locale, string> = {
     ja: '/ja',
 }
 
+export const localizedPath = (locale: Locale, path: string) => {
+    const normalized = path === '/' ? '' : path
+
+    if (locale === DEFAULT_LOCALE) {
+        return normalized || '/'
+    }
+
+    return `/${locale}${normalized}`
+}
+
 export const LOCALE_LABEL: Record<Locale, string> = {
     en: 'EN',
     ko: 'KO',
@@ -23,3 +33,5 @@ export const LOCALE_NAME: Record<Locale, string> = {
 }
 
 export const isLocale = (value: unknown): value is Locale => typeof value === 'string' && LOCALES.some((locale) => locale === value)
+
+export const resolveLocale = (value: string): Locale => (isLocale(value) ? value : DEFAULT_LOCALE)

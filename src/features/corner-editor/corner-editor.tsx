@@ -44,10 +44,45 @@ export const CornerEditor: FC<CornerEditorProps> = ({ image, imageWidth, imageHe
     const { t } = useI18n()
     const wrapperRef = useRef<HTMLDivElement>(null)
     const canvasRef = useRef<HTMLCanvasElement>(null)
+    const backgroundRef = useRef<HTMLCanvasElement>(null)
     const dragIndexRef = useRef<number | null>(null)
+    const pendingPointsRef = useRef<Point[] | null>(null)
+    const frameRef = useRef<number | null>(null)
     const [displaySize, setDisplaySize] = useState({ width: 0, height: 0 })
     const [activeIndex, setActiveIndex] = useState<number | null>(null)
     const [isDragging, setIsDragging] = useState(false)
+
+    const schedulePoints = (nextPoints: Point[]) => {
+        pendingPointsRef.current = nextPoints
+
+        if (frameRef.current !== null) {
+            return
+        }
+
+        frameRef.current = window.requestAnimationFrame(() => {
+            frameRef.current = null
+            const pending = pendingPointsRef.current
+            pendingPointsRef.current = null
+
+            if (pending) {
+                onChange(pending)
+            }
+        })
+    }
+
+    const flushPoints = () => {
+        if (frameRef.current !== null) {
+            window.cancelAnimationFrame(frameRef.current)
+            frameRef.current = null
+        }
+
+        const pending = pendingPointsRef.current
+        pendingPointsRef.current = null
+
+        if (pending) {
+            onChange(pending)
+        }
+    }
 
     const findHandle = (clientX: number, clientY: number) => {
         const canvas = canvasRef.current
@@ -121,12 +156,13 @@ export const CornerEditor: FC<CornerEditorProps> = ({ image, imageWidth, imageHe
         }
         const nextPoints = points.map((point, index) => (index === dragIndex ? nextPoint : point))
         canvas.style.cursor = 'grabbing'
-        onChange(nextPoints)
+        schedulePoints(nextPoints)
     }
 
     const handlePointerEnd = (event: PointerEvent<HTMLCanvasElement>) => {
         const canvas = canvasRef.current
         dragIndexRef.current = null
+        flushPoints()
         setIsDragging(false)
 
         if (canvas) {
@@ -173,6 +209,16 @@ export const CornerEditor: FC<CornerEditorProps> = ({ image, imageWidth, imageHe
         onChange(points.map((current, index) => (index === activeIndex ? nextPoint : current)))
     }
 
+    useEffect(
+        () => () => {
+            if (frameRef.current !== null) {
+                window.cancelAnimationFrame(frameRef.current)
+                frameRef.current = null
+            }
+        },
+        [],
+    )
+
     useEffect(() => {
         const wrapper = wrapperRef.current
         if (!wrapper) {
@@ -204,6 +250,35 @@ export const CornerEditor: FC<CornerEditorProps> = ({ image, imageWidth, imageHe
     }, [imageWidth, imageHeight])
 
     useEffect(() => {
+        const canvas = backgroundRef.current
+        if (!canvas || displaySize.width === 0 || displaySize.height === 0) {
+            return
+        }
+
+        const ratio = Math.min(window.devicePixelRatio || 1, MAX_DEVICE_PIXEL_RATIO)
+        const pixelWidth = Math.round(displaySize.width * ratio)
+        const pixelHeight = Math.round(displaySize.height * ratio)
+
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+            canvas.width = pixelWidth
+            canvas.height = pixelHeight
+        }
+
+        canvas.style.width = `${displaySize.width}px`
+        canvas.style.height = `${displaySize.height}px`
+
+        const context = canvas.getContext('2d')
+        if (!context) {
+            return
+        }
+
+        context.imageSmoothingEnabled = true
+        context.imageSmoothingQuality = 'high'
+        context.clearRect(0, 0, pixelWidth, pixelHeight)
+        context.drawImage(image, 0, 0, pixelWidth, pixelHeight)
+    }, [displaySize, image])
+
+    useEffect(() => {
         const canvas = canvasRef.current
         if (!canvas || displaySize.width === 0 || displaySize.height === 0) {
             return
@@ -230,7 +305,6 @@ export const CornerEditor: FC<CornerEditorProps> = ({ image, imageWidth, imageHe
         context.clearRect(0, 0, displaySize.width, displaySize.height)
         context.imageSmoothingEnabled = true
         context.imageSmoothingQuality = 'high'
-        context.drawImage(image, 0, 0, displaySize.width, displaySize.height)
 
         const scaleX = displaySize.width / imageWidth
         const scaleY = displaySize.height / imageHeight
@@ -311,6 +385,7 @@ export const CornerEditor: FC<CornerEditorProps> = ({ image, imageWidth, imageHe
                 context.beginPath()
                 context.rect(loupeX, loupeY, loupeSize, loupeSize)
                 context.clip()
+                context.imageSmoothingEnabled = false
                 context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, loupeX, loupeY, loupeSize, loupeSize)
                 context.restore()
 
@@ -346,22 +421,25 @@ export const CornerEditor: FC<CornerEditorProps> = ({ image, imageWidth, imageHe
         <div className='relative flex w-full flex-1 items-center justify-center'>
             <div ref={wrapperRef} className='flex min-h-52 w-full items-center justify-center'>
                 {displaySize.width > 0 && (
-                    <canvas
-                        ref={canvasRef}
-                        tabIndex={0}
-                        role='application'
-                        aria-label={t('editor.canvasAria')}
-                        className={cn(
-                            'cursor-crosshair touch-none outline-none select-none',
-                            'focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-scan',
-                        )}
-                        onPointerDown={handlePointerDown}
-                        onPointerMove={handlePointerMove}
-                        onPointerUp={handlePointerEnd}
-                        onPointerCancel={handlePointerEnd}
-                        onPointerLeave={handlePointerLeave}
-                        onKeyDown={handleKeyDown}
-                    />
+                    <div className='relative' style={{ width: displaySize.width, height: displaySize.height }}>
+                        <canvas ref={backgroundRef} aria-hidden='true' className='absolute inset-0' />
+                        <canvas
+                            ref={canvasRef}
+                            tabIndex={0}
+                            role='application'
+                            aria-label={t('editor.canvasAria')}
+                            className={cn(
+                                'relative cursor-crosshair touch-none outline-none select-none',
+                                'focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-scan',
+                            )}
+                            onPointerDown={handlePointerDown}
+                            onPointerMove={handlePointerMove}
+                            onPointerUp={handlePointerEnd}
+                            onPointerCancel={handlePointerEnd}
+                            onPointerLeave={handlePointerLeave}
+                            onKeyDown={handleKeyDown}
+                        />
+                    </div>
                 )}
             </div>
         </div>
