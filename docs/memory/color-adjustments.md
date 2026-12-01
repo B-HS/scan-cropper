@@ -97,6 +97,7 @@ Advanced settings에 Camera Raw·Photoshop 계열의 색보정을 추가하고, 
 - 모바일 390px에서 7탭·그래프·믹서 칩의 가로 오버플로가 없고 콘솔·페이지 오류 0건이다.
 - `test-refinements.ts`: 파일 메타 행 44px, SCAN RESULT 헤더 44px, Reset/Scan이 파일 메타 행에 있음, 타이틀은 sr-only, PNG 품질 슬라이더만 Quality role로 확인.
 - flagship·share·formats 회귀 통과.
+- 라이브 `https://photo.hyns.dev`에서도 7탭, curve 183→235, mixer 183→255, 추가·드래그·삭제·reset, 44/44 헤더, HEIC·저장 회귀를 확인했다.
 - 실제 iPhone Safari에서 포인터 드래그 감도와 12MP Mixer·Detail 메모리는 실기기 확인이 필요하다.
 
 ## 제한

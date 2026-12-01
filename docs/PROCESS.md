@@ -223,7 +223,8 @@ i18n·저장 패널·확대경·엣지 디자인 기록은 [2026-12-01-i18n-save
 | 2026-12-01 | Share E2E    | Playwright `addInitScript` Web Share 모킹 | 데스크톱 `Share`·모바일 `Save to Photos`가 2MB PNG를 공유, 다운로드 0건 |
 | 2026-12-01 | 회귀         | flagship·refinements·PWA guide·PWA/SEO    | 전부 통과, 콘솔·페이지 오류 0건                                         |
 | 2026-12-01 | 단위·정적    | `bun test`, typecheck, lint, format       | 35 pass, 오류 없음                                                      |
-| 2026-12-01 | 빌드         | `bun run build`                           | 성공, PWA 자산 34개                                                     |
+| 2026-12-01 | 빌드         | `bun run build`                           | 성공, PWA 자산 34개, build `SBrUGCLyLnmyVYqtmjPfP`                      |
+| 2026-12-01 | 라이브 E2E   | Playwright `https://photo.hyns.dev`       | 7탭, curve 183→235, mixer 183→255, 추가·드래그·삭제·reset, 오류 0       |
 | 2026-12-01 | 라이브 Share | `test-share-live.ts`                      | 데스크톱 Share·모바일 Save to Photos 2MB PNG, 다운로드 0건              |
 
 - 실제 iPhone Safari의 공유 시트와 `사진에 저장`은 실기기에서 확인해야 한다. 자동 E2E는 Web Share API 호출과 파일 전달만 검증한다.
@@ -245,7 +246,7 @@ i18n·저장 패널·확대경·엣지 디자인 기록은 [2026-12-01-i18n-save
 - [x] EN/KO/JA 문구, 7탭 레이아웃과 모바일 overflow 확인
 - [x] 47개 단위 테스트와 adjustments·refinements·flagship·share·formats 회귀
 - [x] README·memory·QA·history 기록
-- [ ] 빌드·커밋·push·배포·라이브 확인
+- [x] 빌드·커밋·push·배포·라이브 확인
 
 ### 결정
 
@@ -256,13 +257,14 @@ i18n·저장 패널·확대경·엣지 디자인 기록은 [2026-12-01-i18n-save
 
 ### 검증
 
-| 날짜       | 검증            | 도구                               | 결과                                                                     |
-| ---------- | --------------- | ---------------------------------- | ------------------------------------------------------------------------ |
-| 2026-12-01 | 단위 테스트     | `bun test`                         | 47 pass, 0 fail                                                          |
-| 2026-12-01 | Adjustments E2E | Playwright 1440×1000, 390×844      | 7탭, curve 183→235, mixer 183→255, 추가·드래그·삭제·reset, overflow 없음 |
-| 2026-12-01 | 회귀            | refinements·flagship·share·formats | 전부 통과, 콘솔·페이지 오류 0건                                          |
-| 2026-12-01 | 정적 검사       | typecheck, lint, format:check      | 오류 없음                                                                |
-| 2026-12-01 | 빌드            | `bun run build`                    | 대기                                                                     |
+| 날짜       | 검증            | 도구                                | 결과                                                                     |
+| ---------- | --------------- | ----------------------------------- | ------------------------------------------------------------------------ |
+| 2026-12-01 | 단위 테스트     | `bun test`                          | 47 pass, 0 fail                                                          |
+| 2026-12-01 | Adjustments E2E | Playwright 1440×1000, 390×844       | 7탭, curve 183→235, mixer 183→255, 추가·드래그·삭제·reset, overflow 없음 |
+| 2026-12-01 | 회귀            | refinements·flagship·share·formats  | 전부 통과, 콘솔·페이지 오류 0건                                          |
+| 2026-12-01 | 정적 검사       | typecheck, lint, format:check       | 오류 없음                                                                |
+| 2026-12-01 | 빌드            | `bun run build`                     | 성공, PWA 자산 34개, build `SBrUGCLyLnmyVYqtmjPfP`                       |
+| 2026-12-01 | 라이브 E2E      | Playwright `https://photo.hyns.dev` | 7탭, curve 183→235, mixer 183→255, 추가·드래그·삭제·reset, 오류 0        |
 
 - Curves: RGB Point 4를 올려 183,181,179 → 235,232,229. Red 채널만 올리면 235,181,179로 R만 변한다.
 - Mixer: Orange Luminance +100에서 183,181,179 → 255,255,255, Reset tab에서 원복.
@@ -272,5 +274,5 @@ i18n·저장 패널·확대경·엣지 디자인 기록은 [2026-12-01-i18n-save
 
 ### Git·배포
 
-- 빌드 후 `dev`에 커밋하고 `prod`로 fast-forward해 push한다.
-- `photo.hyns.dev`에 배포하고 라이브 adjustments E2E를 확인한다.
+- `dev`에 커밋 `af0e130`을 만들고 `prod`로 fast-forward해 push했다.
+- `photo.hyns.dev`에 배포(`dpl_vtXBzcF9XM3EzMKCSNV7W3ZH1kzR`)했고, 라이브 adjustments·refinements·flagship·share·PWA guide/SEO E2E를 통과했다.

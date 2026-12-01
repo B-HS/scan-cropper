@@ -46,5 +46,6 @@
 
 ## Git·배포
 
-- 빌드 후 `dev`에 커밋하고 `prod`로 fast-forward해 push한다.
-- `photo.hyns.dev`에 배포하고 라이브 adjustments E2E를 확인한다.
+- 빌드 후 `dev`에 커밋하고 `prod`로 fast-forward해 push했다.
+- `dev` 커밋 `af0e130`을 `prod`로 fast-forward해 push하고 `photo.hyns.dev`에 배포(`dpl_vtXBzcF9XM3EzMKCSNV7W3ZH1kzR`)했다.
+- 라이브 adjustments·refinements·flagship·share·PWA guide/SEO E2E를 통과했다.

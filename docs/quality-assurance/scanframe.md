@@ -14,7 +14,7 @@
 | 2026-12-01 | PWA/SEO E2E        | Playwright + fetch                            | 통과                                                       |
 | 2026-12-01 | PWA guide E2E      | Playwright `/pwa` 3개 로케일                  | 통과                                                       |
 | 2026-12-01 | Adjustments E2E    | Playwright 1440×1000, 390×844                 | 7탭, curves·mixer·exposure·reset, 모바일 overflow 없음     |
-| 2026-12-01 | 라이브 Adjustments | Playwright `https://photo.hyns.dev`           | 5탭·exposure·temperature·reset, 44/44 헤더, 오류 0         |
+| 2026-12-01 | 라이브 Adjustments | Playwright `https://photo.hyns.dev`           | 7탭·curves·mixer·reset, 44/44 헤더, 오류 0                 |
 | 2026-12-01 | 성능 E2E           | Playwright 드래그 80 step                     | desktop 1720ms, mobile 1524ms                              |
 | 2026-12-01 | 오프라인 E2E       | Playwright `context.setOffline(true)`         | PNG 스캔·PWA guide 렌더 성공                               |
 | 2026-12-01 | 모바일 레이아웃    | Playwright 390×844                            | 가로 스크롤 없음                                           |
@@ -91,7 +91,7 @@
 - 색보정은 스캔 결과를 바꾸지 않고 미리보기·저장 Blob에만 적용한다. `exportKey`에 adjustments JSON을 포함한다.
 - 톤은 256×256 LUT, WB/exposure는 채널 배율, saturation/vibrance/hue는 픽셀 루프, curves는 채널별 monotone cubic LUT, mixer는 HSL 범위 가중치, detail은 3×3 unsharp, effects는 vignette/grain/fade로 처리한다.
 - `exportKey`에 adjustments·curves·mixer JSON을 모두 넣어 미리보기·예상 용량·Blob이 같은 설정을 쓴다.
-- 47개 단위 테스트 통과. 로컬 프로덕션 서버에서 curves/mixer·44/44 헤더·HEIC·저장 회귀를 확인했고, 라이브는 배포 후 재확인한다.
+- 47개 단위 테스트 통과. 로컬 프로덕션 서버와 라이브 `photo.hyns.dev`에서 curves/mixer·44/44 헤더·HEIC·저장 회귀를 확인했다.
 - 실제 iPhone Safari의 슬라이더 반응성과 12MP Detail 메모리는 실기기 확인이 필요하다.
 
 ### 성능 참고
