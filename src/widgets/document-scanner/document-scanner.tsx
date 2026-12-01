@@ -256,36 +256,18 @@ export const DocumentScanner: FC = () => {
 
             {source ? (
                 <main className='mx-auto flex w-full max-w-[1600px] flex-1 flex-col border-x border-border'>
-                    <div className='relative flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2 sm:px-4 lg:grid lg:h-14 lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:py-0 xl:h-16'>
-                        <div className='flex min-w-0 flex-col items-start gap-0.5 lg:col-start-2 lg:items-center lg:whitespace-nowrap lg:text-center'>
-                            <span className='text-[9px] leading-none font-medium tracking-[0.16em] text-muted-foreground uppercase'>
-                                {t('editor.eyebrow')}
-                            </span>
-                            <h1 className='text-sm leading-tight font-medium tracking-tight sm:text-base'>{t('editor.title')}</h1>
-                            <p className='hidden text-[10px] leading-none text-muted-foreground xl:block'>{t('editor.subtitle')}</p>
-                        </div>
-                        <div className='flex items-center gap-1.5 lg:col-start-3 lg:justify-self-end'>
-                            <Button variant='ghost' size='sm' onClick={handleResetPoints} disabled={isLoadingFile}>
-                                <RotateCcw className='size-3' />
-                                {t('editor.reset')}
-                            </Button>
-                            <Button aria-busy={isScanBusy} className='min-w-24' onClick={() => void runScan()} disabled={isScanBusy}>
-                                {isScanBusy ? <Loader2 className='size-3.5 animate-spin' /> : <ScanLine className='size-3.5' />}
-                                {scanButtonLabel}
-                            </Button>
-                        </div>
-                    </div>
+                    <h1 className='sr-only'>{t('editor.title')}</h1>
 
                     <div className='grid flex-1 lg:grid-cols-[minmax(0,1fr)_360px]'>
                         <section className='flex min-w-0 flex-col border-b border-border lg:border-r lg:border-b-0'>
-                            <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2'>
+                            <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2 lg:h-11 lg:py-0'>
                                 <div className='flex min-w-0 items-center gap-2'>
                                     <span className='max-w-[44vw] truncate font-mono text-[11px] sm:max-w-none'>{source.fileName}</span>
                                     <span className='shrink-0 font-mono text-[10px] text-muted-foreground'>
                                         {source.width} × {source.height}
                                     </span>
                                 </div>
-                                <div className='flex shrink-0 items-center gap-2'>
+                                <div className='flex flex-wrap items-center gap-2'>
                                     <span className='text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
                                         {t('editor.modeLabel')}
                                     </span>
@@ -295,8 +277,26 @@ export const DocumentScanner: FC = () => {
                                         onChange={handleModeChange}
                                         ariaLabel={t('editor.modeLabel')}
                                         disabled={isScanBusy}
-                                        className='w-[182px]'
+                                        className='w-[160px] sm:w-[182px]'
                                     />
+                                    <span aria-hidden='true' className='mx-0.5 h-4 w-px bg-border' />
+                                    <Button
+                                        variant='ghost'
+                                        size='sm'
+                                        aria-label={t('editor.reset')}
+                                        onClick={handleResetPoints}
+                                        disabled={isLoadingFile}>
+                                        <RotateCcw className='size-3' />
+                                        <span className='hidden sm:inline'>{t('editor.reset')}</span>
+                                    </Button>
+                                    <Button
+                                        aria-busy={isScanBusy}
+                                        className='min-w-20 sm:min-w-24'
+                                        onClick={() => void runScan()}
+                                        disabled={isScanBusy}>
+                                        {isScanBusy ? <Loader2 className='size-3.5 animate-spin' /> : <ScanLine className='size-3.5' />}
+                                        {scanButtonLabel}
+                                    </Button>
                                 </div>
                             </div>
 

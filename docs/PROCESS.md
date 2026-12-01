@@ -8,48 +8,7 @@ Bun + Next.js 기반 문서 스캐너. 사진을 올리고 네 꼭짓점을 드�
 
 초기 포맷 확장(HEIC/TIFF) 기록은 [2026-12-01-format-expansion.md](./history/2026-12-01-format-expansion.md)에 있다.
 
-## i18n·저장 패널·확대경·엣지 디자인 (2026-12-01)
-
-### 체크리스트
-
-- [x] EN/KO/JA 사전, 기본 EN, localStorage 유지, `<html lang>` 동기화, 오류 코드화
-- [x] 해상도·품질·형식·예상 용량·출력 미리보기·고급 설정 저장 패널
-- [x] 코너 드래그 3배 확대경과 빈 사각 핸들
-- [x] `Photo Scanner & Cropper` 브랜드와 엣지 디자인(최대 2px radius, 1px 선, 그림자 제거)
-- [x] 21개 테스트, 타입·린트·빌드, EN/KO/JA·확대경·저장 옵션 브라우저 E2E
-- [x] README·docs 기록, 후속 커밋
-
-### 결정
-
-- i18n은 단일 페이지에 맞춰 평면 키 사전과 `useSyncExternalStore` 기반 `localStorage` 저장소로 구현한다. 라우팅 기반 i18n은 넣지 않는다.
-- 기본 언어는 EN이고, SSR은 EN으로 시작한다. 저장된 KO/JA는 클라이언트에서 적용한다.
-- 공유 라이브러리의 오류는 `ImageLoadError`·`ScanError` 코드로 전달하고 UI에서 번역한다.
-- 저장 패널은 설정이 바뀔 때 실제 Blob을 미리 인코딩해 예상 용량을 정확히 표시하고, 다운로드도 같은 Blob을 쓴다.
-- 출력 변환은 해상도 → 회전·반전 순서로 적용하며 사용자 너비는 스캔 결과 너비 이하로 제한한다.
-- export 상태는 `exportKey`로 현재 결과·설정과 일치할 때만 노출한다. effect 본문의 동기 setState 없이 디바운스 콜백에서만 갱신한다.
-- 코너 핸들은 채운 원 대신 빈 사각 링으로 바꾸고, 드래그 중 원본 픽셀을 3배 확대한 loupe를 그린다.
-- 디자인은 warm paper/ink/vermilion 토큰, 1px 구분선, 그림자 제거, 최대 2px radius, 전체 폭 그리드로 통일한다.
-
-### 검증
-
-| 날짜       | 검증            | 명령 또는 도구                      | 결과                                                  |
-| ---------- | --------------- | ----------------------------------- | ----------------------------------------------------- |
-| 2026-12-01 | 단위 테스트     | `bun test`                          | 21 pass, 0 fail                                       |
-| 2026-12-01 | 타입·린트       | `bun run typecheck`, `bun run lint` | 오류 없음                                             |
-| 2026-12-01 | 프로덕션 빌드   | `bun run build`                     | 정적 라우트 4개 생성, 성공                            |
-| 2026-12-01 | 언어 E2E        | Playwright + Chrome                 | EN/KO/JA 전환·새로고침 후 유지                        |
-| 2026-12-01 | 확대경·스캔 E2E | Playwright + Chrome                 | HEIC 1600×1200 → 609×838, loupe 스크린샷              |
-| 2026-12-01 | 저장 옵션 E2E   | Playwright + Chrome                 | 50%, JPG 60%, 90도, 좌우 반전, 400px → 400×291, 7.6KB |
-| 2026-12-01 | 오류·모바일     | Playwright                          | 잘못된 파일 토스트, 390×844 가로 오버플로 없음        |
-
-- 예상 용량 262.4KB(원본 PNG) → 84.2KB(50% PNG), 최종 7.6KB(JPG 400px 60%)와 실제 다운로드 7.6KB 일치.
-- 콘솔 오류 0건, 페이지 오류 0건, 외부 네트워크 요청 0건.
-- 상세: `docs/memory/i18n.md`, `docs/memory/export-pipeline.md`, `docs/memory/edge-design.md`, `docs/quality-assurance/scanframe.md`.
-
-### Git
-
-- i18n·저장 패널·확대경·디자인 변경을 후속 커밋으로 기록했다.
-- 원격 저장소가 없어 push는 수행하지 않았다.
+i18n·저장 패널·확대경·엣지 디자인 기록은 [2026-12-01-i18n-save-loupe.md](./history/2026-12-01-i18n-save-loupe.md)에 있다.
 
 ## UI 정렬·홈 모달·하단 정리 (2026-12-01)
 
@@ -272,3 +231,46 @@ Bun + Next.js 기반 문서 스캐너. 사진을 올리고 네 꼭짓점을 드�
 
 - `dev`에 모바일 저장 커밋 `d9f5d43`을 만들고 `prod`로 fast-forward한 뒤 push했다.
 - `photo.hyns.dev`에 배포(`dpl_B1aMWJmTrtE5YSmrmQg447dTkYMP`)했고, 라이브 share·PWA/SEO·guide E2E를 통과했다.
+
+## 색보정 5탭·에디터 헤더 정리 (2026-12-01)
+
+### 체크리스트
+
+- [x] Light/Color/Detail/Effects/Output 5탭과 18개 색보정 슬라이더
+- [x] LUT 기반 톤·WB·노출·채도·디테일·비네트·그레인·페이드 처리
+- [x] 미리보기·저장 Blob에만 적용하는 비파괴 파이프라인과 exportKey
+- [x] CORNERS 타이틀/설명 제거, Reset/Scan을 파일 메타 행의 MODE 탭 오른쪽으로 이동
+- [x] SCAN RESULT 헤더를 파일 메타 행과 같은 44px로 일치
+- [x] EN/KO/JA 문구, Reset tab/Reset all, Output 탭 통합
+- [x] 42개 단위 테스트와 adjustments·UI·회귀 E2E, 빌드·시각 확인
+- [x] README·docs 기록
+- [ ] 커밋·push·배포·라이브 확인
+
+### 결정
+
+- Advanced settings는 Light/Color/Detail/Effects/Output 5탭으로 나눈다. Light 8개, Color 5개, Detail 2개, Effects 3개, Output 4개 컨트롤을 둔다.
+- 색보정은 스캔 결과 자체를 바꾸지 않고 `exportKey`에 adjustments JSON을 포함해 미리보기·예상 용량·다운로드 Blob에만 적용한다.
+- 톤은 256×256 LUT로 처리해 12MP에서도 픽셀당 반복 계산을 줄인다. WB/exposure는 채널 배율, saturation/vibrance/hue는 픽셀 루프, detail은 3×3 unsharp, effects는 vignette/grain/fade로 처리한다.
+- CORNERS 타이틀/설명은 화면에서 제거하고 `sr-only` h1만 남긴다. Reset/Scan은 파일 메타 행의 MODE 탭 오른쪽에 두어 상단 공간을 줄인다.
+- SCAN RESULT 헤더는 파일 메타 행과 같은 `lg:h-11`(44px)을 쓴다. 에디터 top bar는 제거한다.
+- Output 탭은 기존 rotation·flip·custom width·file name을 모은다. Reset tab은 현재 탭만, Reset all은 색보정+출력 전체를 초기화한다.
+
+### 검증
+
+| 날짜       | 검증            | 도구                                 | 결과                                                                  |
+| ---------- | --------------- | ------------------------------------ | --------------------------------------------------------------------- |
+| 2026-12-01 | 단위 테스트     | `bun test`                           | 42 pass, 0 fail                                                       |
+| 2026-12-01 | Adjustments E2E | Playwright 1440×1000, 390×844        | 5탭, exposure -2·temperature +100·reset, Output, mobile overflow 없음 |
+| 2026-12-01 | UI 정렬 E2E     | Playwright 1920×1080                 | 파일 메타 행 44px, SCAN RESULT 헤더 44px, Reset/Scan 파일 메타 행     |
+| 2026-12-01 | 회귀            | flagship·share·formats·PWA guide/SEO | 전부 통과, 콘솔·페이지 오류 0건                                       |
+| 2026-12-01 | 정적 검사       | typecheck, lint, format:check        | 오류 없음                                                             |
+| 2026-12-01 | 빌드            | `bun run build`                      | 성공, PWA 자산 34개                                                   |
+
+- 색보정 E2E 상세: 미리보기 중심 픽셀이 183,181,179 → exposure -2에서 46,45,45, temperature +100에서 57,45,34, Reset all에서 183,181,179로 복귀.
+- 실제 iPhone Safari에서 18개 슬라이더의 체감 반응성과 12MP Detail 메모리는 실기기 확인이 필요하다.
+- 상세: `docs/memory/color-adjustments.md`, `docs/memory/edge-design.md`, `docs/quality-assurance/scanframe.md`.
+
+### Git·배포
+
+- `dev`에 색보정·헤더 정리 커밋을 만들고 `prod`로 fast-forward한 뒤 push한다.
+- `photo.hyns.dev`에 배포하고 라이브 adjustments E2E를 확인한다.

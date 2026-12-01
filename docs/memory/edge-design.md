@@ -59,10 +59,13 @@
 
 ### 후속 정리
 
-- 에디터 타이틀 블록은 `lg:grid-cols-[1fr_auto_1fr]` 3열 그리드의 중앙 열에 두고 Reset/Scan은 오른쪽에 둔다. 모바일은 좌측 정렬을 유지한다.
-- 와이드 화면 flush는 header와 footer에만 `wide-flush-left`/`wide-flush-right`로 적용한다. 히어로·에디터 파일 메타·힌트는 프레임 안쪽 패딩을 유지한다.
+- 에디터의 `CORNERS / Align the four corners / Place a handle...` 문구는 제거했다. 화면에는 보이지 않는 `sr-only` h1만 남겨 접근성과 문서 구조를 유지한다.
+- Reset/Scan은 파일 메타 행의 MODE 탭 오른쪽으로 옮겼다. 파일명·크기·모드·Reset·Scan이 한 줄에 모여 상단 공간을 줄인다. 모바일에서는 Reset이 아이콘만 되고 행이 자연스럽게 줄바꿈된다.
+- SCAN RESULT 헤더는 파일 메타 행과 같은 `lg:h-11`(44px)을 쓴다. 에디터 top bar는 제거했고, 저장 레일의 미리보기가 캔버스와 같은 y에서 시작한다.
+- 와이드 화면 flush는 header에만 `wide-flush-left`/`wide-flush-right`로 적용한다. 히어로·에디터 파일 메타·힌트는 프레임 안쪽 패딩을 유지한다.
 - 히어로의 01/02/03 feature는 왼쪽 열 하단에 두고 상단 1px 선과 세로 구분선을 유지한다. 드롭존의 포맷·용량 안내는 CTA 아래에 둔다.
 - 사이트 footer는 제거했다. 로컬 처리 문구는 저장 패널과 SEO 콘텐츠에 남기고, 로케일 대체 링크는 head hreflang과 sitemap이 담당한다.
 - 워드마크는 홈 링크다. 사진이 로드된 상태에서 누르면 Radix Dialog 기반 `ConfirmDialog`가 1px border, 2px radius, 그림자 없는 스타일로 뜬다. 확인 시 진행 중 로드·스캔을 무효화하고 홈으로 돌아간다.
-- SCAN RESULT 헤더와 에디터 top bar는 `lg:h-14 xl:h-16`을 공유한다. 타이틀 블록은 `leading-none`/`leading-tight`로 줄여 64px 안에서 위아래 여백을 확보하고, 두 헤더의 하단 1px 선이 같은 높이에 놓인다.
 - 헤더 우측에는 GitHub 저장소 아이콘 링크를 두고 새 탭으로 연다(`target='_blank'`, `rel='noopener noreferrer'`). lucide 1.84에 brand 아이콘이 없어 inline SVG를 쓴다.
+- Advanced settings는 Light/Color/Detail/Effects/Output 5탭으로 나눈다. 각 탭은 2–8개의 슬라이더와 Reset tab을 두고, 하단에 Reset all을 둔다. 탭 전환으로 세로 스크롤을 줄인다.
+- 색보정은 스캔 결과를 바꾸지 않고 미리보기·저장 Blob에만 적용한다. 톤은 LUT로 처리하고, Output 탭은 기존 회전·반전·파일명을 모은다.

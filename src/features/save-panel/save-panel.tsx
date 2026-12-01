@@ -8,6 +8,7 @@ import { SCAN_MODE_KEY } from '@shared/i18n/scan-mode-keys'
 import { useI18n } from '@shared/i18n/use-i18n'
 import { drawTransformedImage, fitToWidth, getPreviewSize, getRotatedSize, type ExportRotation, type ImageSize } from '@shared/lib/export-image'
 import { formatFileSize } from '@shared/lib/file-size'
+import { applyColorAdjustments, DEFAULT_COLOR_ADJUSTMENTS, isDefaultColorAdjustments, type ColorAdjustments } from '@shared/lib/color-adjustments'
 import { buildDefaultExportBase, buildExportFileName, canvasToBlob, downloadBlob, imageToCanvas } from '@shared/lib/image'
 import { clamp } from '@shared/lib/math'
 import { shareImage } from '@shared/lib/share-image'
@@ -16,6 +17,8 @@ import { cn } from '@shared/lib/utils'
 import type { RgbaImage } from '@shared/types/image'
 import { Button } from '@shared/ui/button'
 import { SegmentedControl } from '@shared/ui/segmented-control'
+import { AdjustmentSlider } from './adjustment-slider'
+import { ADJUSTMENT_CONTROLS, ADJUSTMENT_TABS, formatAdjustmentValue, type AdjustmentTab } from './adjustment-controls'
 
 type SavePanelProps = {
     result: RgbaImage | null
@@ -80,10 +83,14 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
     const [customWidth, setCustomWidth] = useState('')
     const [fileNameState, setFileNameState] = useState({ source: sourceFileName, value: '' })
     const [exportState, setExportState] = useState<ExportState | null>(null)
+    const [adjustments, setAdjustments] = useState<ColorAdjustments>(DEFAULT_COLOR_ADJUSTMENTS)
+    const [activeAdjustmentTab, setActiveAdjustmentTab] = useState<AdjustmentTab>('light')
     const shareCapability = useShareCapability()
 
     const fileName = fileNameState.source === sourceFileName ? fileNameState.value : ''
-    const exportKey = result ? `${resultVersion}|${format}|${quality}|${resolution}|${rotation}|${flipX}|${flipY}|${customWidth}` : null
+    const exportKey = result
+        ? `${resultVersion}|${format}|${quality}|${resolution}|${rotation}|${flipX}|${flipY}|${customWidth}|${JSON.stringify(adjustments)}`
+        : null
     const isCurrentExport = exportKey !== null && exportState?.key === exportKey
     const exportBlob = isCurrentExport ? (exportState?.blob ?? null) : null
     const estimatedBytes = isCurrentExport ? (exportState?.bytes ?? null) : null
@@ -96,7 +103,14 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
     const resolutionOptions = RESOLUTION_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) }))
     const qualityPercent = Math.round(quality * 100)
     const formatLabel = format === 'png' ? 'PNG' : 'JPG'
-    const hasAdvanced = rotation !== 0 || flipX || flipY || customWidth.trim() !== '' || fileName.trim() !== ''
+    const hasAdjustments = !isDefaultColorAdjustments(adjustments)
+    const hasOutput = rotation !== 0 || flipX || flipY || customWidth.trim() !== '' || fileName.trim() !== ''
+    const hasAdvanced = hasAdjustments || hasOutput
+    const activeAdjustmentTabInfo = ADJUSTMENT_TABS.find((tab) => tab.value === activeAdjustmentTab) ?? ADJUSTMENT_TABS[0]
+    const hasActiveTabAdjustments =
+        activeAdjustmentTab === 'output'
+            ? hasOutput
+            : ADJUSTMENT_CONTROLS[activeAdjustmentTab].some((control) => adjustments[control.key] !== DEFAULT_COLOR_ADJUSTMENTS[control.key])
     const isDownloadDisabled = !exportBlob || isExporting || isProcessing || isSourceLoading
     const isShareAvailable = shareCapability.supported
     const isMobileShare = isShareAvailable && shareCapability.mobile
@@ -115,12 +129,38 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
         setFileNameState({ source: sourceFileName, value: event.target.value })
     }
 
-    const handleResetAdvanced = () => {
+    const handleResetOutput = () => {
         setRotation(0)
         setFlipX(false)
         setFlipY(false)
         setCustomWidth('')
         setFileNameState({ source: sourceFileName, value: '' })
+    }
+
+    const handleResetAll = () => {
+        setAdjustments(DEFAULT_COLOR_ADJUSTMENTS)
+        handleResetOutput()
+    }
+
+    const handleResetTab = () => {
+        if (activeAdjustmentTab === 'output') {
+            handleResetOutput()
+            return
+        }
+
+        setAdjustments((previous) => {
+            const next = { ...previous }
+
+            for (const control of ADJUSTMENT_CONTROLS[activeAdjustmentTab]) {
+                next[control.key] = DEFAULT_COLOR_ADJUSTMENTS[control.key]
+            }
+
+            return next
+        })
+    }
+
+    const handleAdjustmentChange = (key: keyof ColorAdjustments, value: number) => {
+        setAdjustments((previous) => ({ ...previous, [key]: value }))
     }
 
     const handleDownload = () => {
@@ -181,6 +221,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                             preview.width,
                             preview.height,
                         )
+                        applyColorAdjustments(previewContext, preview.width, preview.height, adjustments)
                     }
                 }
 
@@ -194,6 +235,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                 }
 
                 drawTransformedImage(exportContext, source, result.width, result.height, { rotation, flipX, flipY }, output.width, output.height)
+                applyColorAdjustments(exportContext, output.width, output.height, adjustments)
                 const blob = await canvasToBlob(exportCanvas, format, quality)
 
                 if (cancelled) {
@@ -214,11 +256,11 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
             cancelled = true
             window.clearTimeout(timer)
         }
-    }, [customWidth, exportKey, flipX, flipY, format, quality, resolution, result, rotation])
+    }, [adjustments, customWidth, exportKey, flipX, flipY, format, quality, resolution, result, rotation])
 
     return (
         <aside className='flex min-h-0 flex-col bg-background lg:sticky lg:top-12 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto'>
-            <div className='flex items-center justify-between gap-2 border-b border-border px-3 py-2 lg:h-14 lg:py-0 xl:h-16'>
+            <div className='flex items-center justify-between gap-2 border-b border-border px-3 py-2 lg:h-11 lg:py-0'>
                 <h2 className='text-[10px] font-medium tracking-[0.16em] uppercase'>{t('result.title')}</h2>
                 {result &&
                     (isStale ? (
@@ -400,109 +442,165 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                             <ChevronDown className='size-3 transition-transform group-open:rotate-180' />
                         </summary>
 
-                        <div className='space-y-3 pb-1 pt-2'>
-                            <div>
-                                <span className='mb-1 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
-                                    {t('save.customWidth')}
-                                </span>
-                                <input
-                                    type='number'
-                                    inputMode='numeric'
-                                    min={MIN_EXPORT_WIDTH}
-                                    max={rotatedSize?.width}
-                                    value={customWidth}
-                                    onChange={handleCustomWidthChange}
-                                    placeholder={t('save.auto')}
-                                    disabled={!result}
-                                    className='h-8 w-full rounded-[2px] border border-border bg-transparent px-2 font-mono text-[11px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground disabled:opacity-40'
-                                />
-                                <p className='mt-1 text-[9px] leading-3 text-muted-foreground'>
-                                    {t('save.customWidthHint', { max: rotatedSize?.width ?? 0 })}
-                                </p>
-                            </div>
-
-                            <div>
-                                <span className='mb-1 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
-                                    {t('save.rotation')}
-                                </span>
-                                <div className='grid grid-cols-4 overflow-hidden rounded-[2px] border border-border'>
-                                    {ROTATIONS.map((degrees) => (
-                                        <button
-                                            key={degrees}
-                                            type='button'
-                                            aria-pressed={rotation === degrees}
-                                            disabled={!result}
-                                            onClick={() => setRotation(degrees)}
-                                            className={cn(
-                                                'h-7 border-r border-border font-mono text-[10px] transition-colors last:border-r-0 disabled:opacity-40',
-                                                rotation === degrees
-                                                    ? 'bg-foreground text-background'
-                                                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                                            )}>
-                                            {degrees}°
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div>
-                                <span className='mb-1 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
-                                    {t('save.flip')}
-                                </span>
-                                <div className='grid grid-cols-2 gap-1'>
+                        <div className='pt-2'>
+                            <div role='tablist' aria-label={t('save.adjustments')} className='grid grid-cols-5 border border-border'>
+                                {ADJUSTMENT_TABS.map((tab) => (
                                     <button
+                                        key={tab.value}
                                         type='button'
-                                        aria-pressed={flipX}
-                                        disabled={!result}
-                                        onClick={() => setFlipX((value) => !value)}
+                                        role='tab'
+                                        id={`adjust-tab-${tab.value}`}
+                                        aria-selected={activeAdjustmentTab === tab.value}
+                                        aria-controls='adjustment-panel'
+                                        onClick={() => setActiveAdjustmentTab(tab.value)}
                                         className={cn(
-                                            'flex h-7 items-center justify-center gap-1 rounded-[2px] border text-[10px] transition-colors disabled:opacity-40',
-                                            flipX
-                                                ? 'border-foreground bg-foreground text-background'
-                                                : 'border-border text-muted-foreground hover:text-foreground',
+                                            'h-7 border-r border-border text-[8px] font-medium tracking-[0.04em] uppercase transition-colors last:border-r-0',
+                                            activeAdjustmentTab === tab.value
+                                                ? 'bg-foreground text-background'
+                                                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                                         )}>
-                                        <FlipHorizontal2 className='size-3' />
-                                        {t('save.flipHorizontal')}
+                                        {t(tab.labelKey)}
                                     </button>
-                                    <button
-                                        type='button'
-                                        aria-pressed={flipY}
-                                        disabled={!result}
-                                        onClick={() => setFlipY((value) => !value)}
-                                        className={cn(
-                                            'flex h-7 items-center justify-center gap-1 rounded-[2px] border text-[10px] transition-colors disabled:opacity-40',
-                                            flipY
-                                                ? 'border-foreground bg-foreground text-background'
-                                                : 'border-border text-muted-foreground hover:text-foreground',
-                                        )}>
-                                        <FlipVertical2 className='size-3' />
-                                        {t('save.flipVertical')}
-                                    </button>
-                                </div>
+                                ))}
                             </div>
 
-                            <div>
-                                <span className='mb-1 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
-                                    {t('save.fileName')}
-                                </span>
-                                <div className='flex items-center rounded-[2px] border border-border focus-within:border-foreground'>
-                                    <input
-                                        type='text'
-                                        value={fileName}
-                                        onChange={handleFileNameChange}
-                                        placeholder={defaultBase}
-                                        disabled={!result}
-                                        className='h-8 min-w-0 flex-1 bg-transparent px-2 font-mono text-[11px] text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-40'
-                                    />
-                                    <span className='border-l border-border px-2 font-mono text-[10px] text-muted-foreground'>
-                                        .{format === 'jpeg' ? 'jpg' : 'png'}
+                            <div role='tabpanel' id='adjustment-panel' aria-labelledby={`adjust-tab-${activeAdjustmentTab}`} className='pt-3'>
+                                <div className='mb-2 flex items-center justify-between gap-2'>
+                                    <span className='text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
+                                        {t(activeAdjustmentTabInfo.labelKey)}
                                     </span>
+                                    <button
+                                        type='button'
+                                        onClick={handleResetTab}
+                                        disabled={!hasActiveTabAdjustments}
+                                        className='inline-flex items-center gap-1 text-[9px] tracking-[0.06em] text-muted-foreground uppercase transition-colors hover:text-foreground disabled:opacity-40'>
+                                        <RotateCcw className='size-2.5' />
+                                        {t('save.resetTab')}
+                                    </button>
                                 </div>
+
+                                {activeAdjustmentTab === 'output' ? (
+                                    <div className='space-y-3'>
+                                        <div>
+                                            <span className='mb-1 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
+                                                {t('save.customWidth')}
+                                            </span>
+                                            <input
+                                                type='number'
+                                                inputMode='numeric'
+                                                min={MIN_EXPORT_WIDTH}
+                                                max={rotatedSize?.width}
+                                                value={customWidth}
+                                                onChange={handleCustomWidthChange}
+                                                placeholder={t('save.auto')}
+                                                disabled={!result}
+                                                className='h-8 w-full rounded-[2px] border border-border bg-transparent px-2 font-mono text-[11px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground disabled:opacity-40'
+                                            />
+                                            <p className='mt-1 text-[9px] leading-3 text-muted-foreground'>
+                                                {t('save.customWidthHint', { max: rotatedSize?.width ?? 0 })}
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <span className='mb-1 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
+                                                {t('save.rotation')}
+                                            </span>
+                                            <div className='grid grid-cols-4 overflow-hidden rounded-[2px] border border-border'>
+                                                {ROTATIONS.map((degrees) => (
+                                                    <button
+                                                        key={degrees}
+                                                        type='button'
+                                                        aria-pressed={rotation === degrees}
+                                                        disabled={!result}
+                                                        onClick={() => setRotation(degrees)}
+                                                        className={cn(
+                                                            'h-7 border-r border-border font-mono text-[10px] transition-colors last:border-r-0 disabled:opacity-40',
+                                                            rotation === degrees
+                                                                ? 'bg-foreground text-background'
+                                                                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                                                        )}>
+                                                        {degrees}°
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <span className='mb-1 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
+                                                {t('save.flip')}
+                                            </span>
+                                            <div className='grid grid-cols-2 gap-1'>
+                                                <button
+                                                    type='button'
+                                                    aria-pressed={flipX}
+                                                    disabled={!result}
+                                                    onClick={() => setFlipX((value) => !value)}
+                                                    className={cn(
+                                                        'flex h-7 items-center justify-center gap-1 rounded-[2px] border text-[10px] transition-colors disabled:opacity-40',
+                                                        flipX
+                                                            ? 'border-foreground bg-foreground text-background'
+                                                            : 'border-border text-muted-foreground hover:text-foreground',
+                                                    )}>
+                                                    <FlipHorizontal2 className='size-3' />
+                                                    {t('save.flipHorizontal')}
+                                                </button>
+                                                <button
+                                                    type='button'
+                                                    aria-pressed={flipY}
+                                                    disabled={!result}
+                                                    onClick={() => setFlipY((value) => !value)}
+                                                    className={cn(
+                                                        'flex h-7 items-center justify-center gap-1 rounded-[2px] border text-[10px] transition-colors disabled:opacity-40',
+                                                        flipY
+                                                            ? 'border-foreground bg-foreground text-background'
+                                                            : 'border-border text-muted-foreground hover:text-foreground',
+                                                    )}>
+                                                    <FlipVertical2 className='size-3' />
+                                                    {t('save.flipVertical')}
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <span className='mb-1 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
+                                                {t('save.fileName')}
+                                            </span>
+                                            <div className='flex items-center rounded-[2px] border border-border focus-within:border-foreground'>
+                                                <input
+                                                    type='text'
+                                                    value={fileName}
+                                                    onChange={handleFileNameChange}
+                                                    placeholder={defaultBase}
+                                                    disabled={!result}
+                                                    className='h-8 min-w-0 flex-1 bg-transparent px-2 font-mono text-[11px] text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-40'
+                                                />
+                                                <span className='border-l border-border px-2 font-mono text-[10px] text-muted-foreground'>
+                                                    .{format === 'jpeg' ? 'jpg' : 'png'}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className='space-y-3'>
+                                        {ADJUSTMENT_CONTROLS[activeAdjustmentTab].map((control) => (
+                                            <AdjustmentSlider
+                                                key={control.key}
+                                                label={t(control.labelKey)}
+                                                value={adjustments[control.key]}
+                                                min={control.min}
+                                                max={control.max}
+                                                step={control.step}
+                                                display={formatAdjustmentValue(control.key, adjustments[control.key])}
+                                                onChange={(value) => handleAdjustmentChange(control.key, value)}
+                                            />
+                                        ))}
+                                    </div>
+                                )}
                             </div>
 
-                            <Button variant='ghost' size='sm' onClick={handleResetAdvanced} disabled={!hasAdvanced}>
+                            <Button variant='ghost' size='sm' onClick={handleResetAll} disabled={!hasAdvanced} className='mt-2'>
                                 <RotateCcw className='size-3' />
-                                {t('save.resetAdvanced')}
+                                {t('save.resetAll')}
                             </Button>
                         </div>
                     </details>
