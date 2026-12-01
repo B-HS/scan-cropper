@@ -244,7 +244,7 @@ i18n·저장 패널·확대경·엣지 디자인 기록은 [2026-12-01-i18n-save
 - [x] EN/KO/JA 문구, Reset tab/Reset all, Output 탭 통합
 - [x] 42개 단위 테스트와 adjustments·UI·회귀 E2E, 빌드·시각 확인
 - [x] README·docs 기록
-- [ ] 커밋·push·배포·라이브 확인
+- [x] 커밋·push·배포·라이브 확인
 
 ### 결정
 
@@ -265,6 +265,7 @@ i18n·저장 패널·확대경·엣지 디자인 기록은 [2026-12-01-i18n-save
 | 2026-12-01 | 회귀            | flagship·share·formats·PWA guide/SEO | 전부 통과, 콘솔·페이지 오류 0건                                       |
 | 2026-12-01 | 정적 검사       | typecheck, lint, format:check        | 오류 없음                                                             |
 | 2026-12-01 | 빌드            | `bun run build`                      | 성공, PWA 자산 34개                                                   |
+| 2026-12-01 | 라이브 E2E      | Playwright `https://photo.hyns.dev`  | 5탭·exposure·temperature·reset, 44/44 헤더, HEIC·저장, 오류 0         |
 
 - 색보정 E2E 상세: 미리보기 중심 픽셀이 183,181,179 → exposure -2에서 46,45,45, temperature +100에서 57,45,34, Reset all에서 183,181,179로 복귀.
 - 실제 iPhone Safari에서 18개 슬라이더의 체감 반응성과 12MP Detail 메모리는 실기기 확인이 필요하다.
@@ -272,5 +273,5 @@ i18n·저장 패널·확대경·엣지 디자인 기록은 [2026-12-01-i18n-save
 
 ### Git·배포
 
-- `dev`에 색보정·헤더 정리 커밋을 만들고 `prod`로 fast-forward한 뒤 push한다.
-- `photo.hyns.dev`에 배포하고 라이브 adjustments E2E를 확인한다.
+- `dev`에 색보정·헤더 정리 커밋 `d5efe04`을 만들고 `prod`로 fast-forward한 뒤 push했다.
+- `photo.hyns.dev`에 배포(`dpl_7tE8j5BXVma12SuEzYkiN14c3MEp`)했고, 라이브 adjustments·refinements·flagship·PWA/SEO E2E를 통과했다.

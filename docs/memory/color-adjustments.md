@@ -66,6 +66,7 @@ Advanced settings에 Camera Raw 계열의 색보정을 추가하고, 긴 스크�
 - `test-adjustments.ts`: 5탭, Light 8 슬라이더, Exposure -2로 미리보기 어두워짐(183,181,179 → 46,45,45), Temperature +100으로 R-B 증가(57/45/34), Reset all로 원복(183,181,179), Output 탭 컨트롤, 모바일 overflow 없음, 오류 0건.
 - `test-refinements.ts`: 파일 메타 행 44px, SCAN RESULT 헤더 44px, Reset/Scan이 파일 메타 행에 있음, 타이틀은 sr-only, PNG 품질 슬라이더만 Quality role로 확인.
 - flagship·share·formats·PWA guide·PWA/SEO 회귀 통과.
+- 라이브 `https://photo.hyns.dev`에서도 5탭, exposure/temperature/reset, 44/44 헤더, HEIC·저장 회귀를 확인했다.
 - 실제 iPhone Safari에서 18개 슬라이더의 체감 반응성과 큰 출력의 Detail 메모리는 실기기 확인이 필요하다.
 
 ## 제한

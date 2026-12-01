@@ -2,24 +2,25 @@
 
 ## 실행한 검증
 
-| 날짜       | 검증            | 명령 또는 도구                                | 결과                                                       |
-| ---------- | --------------- | --------------------------------------------- | ---------------------------------------------------------- |
-| 2026-12-01 | 단위 테스트     | `bun test`                                    | 42 pass, 0 fail                                            |
-| 2026-12-01 | 타입 검사       | `bun run typecheck`                           | 오류 없음                                                  |
-| 2026-12-01 | 린트            | `bun run lint`                                | 오류·경고 없음                                             |
-| 2026-12-01 | 포맷            | `bun run format:check`                        | 통과                                                       |
-| 2026-12-01 | 프로덕션 빌드   | `bun run build`                               | `/pwa` 라우트, PWA 자산 34개                               |
-| 2026-12-01 | 브라우저 E2E    | Playwright 1.65.1 + Chrome, 1440×1000         | 통과                                                       |
-| 2026-12-01 | UI 회귀 E2E     | Playwright 1920×1080, 390×844                 | 통과                                                       |
-| 2026-12-01 | PWA/SEO E2E     | Playwright + fetch                            | 통과                                                       |
-| 2026-12-01 | PWA guide E2E   | Playwright `/pwa` 3개 로케일                  | 통과                                                       |
-| 2026-12-01 | Adjustments E2E | Playwright 1440×1000, 390×844                 | 5탭, exposure·temperature·reset, 모바일 overflow 없음      |
-| 2026-12-01 | 성능 E2E        | Playwright 드래그 80 step                     | desktop 1720ms, mobile 1524ms                              |
-| 2026-12-01 | 오프라인 E2E    | Playwright `context.setOffline(true)`         | PNG 스캔·PWA guide 렌더 성공                               |
-| 2026-12-01 | 모바일 레이아웃 | Playwright 390×844                            | 가로 스크롤 없음                                           |
-| 2026-12-01 | 라이브 E2E      | Playwright `https://photo.hyns.dev`           | 오프라인 scan+guide, HEIC·저장 유지                        |
-| 2026-12-01 | Share E2E       | Playwright Web Share 모킹                     | 데스크톱 Share·모바일 Save to Photos, 다운로드 0건         |
-| 2026-12-01 | 라이브 Share    | `test-share-live.ts` `https://photo.hyns.dev` | 데스크톱 Share·모바일 Save to Photos 2MB PNG, 다운로드 0건 |
+| 날짜       | 검증               | 명령 또는 도구                                | 결과                                                       |
+| ---------- | ------------------ | --------------------------------------------- | ---------------------------------------------------------- |
+| 2026-12-01 | 단위 테스트        | `bun test`                                    | 42 pass, 0 fail                                            |
+| 2026-12-01 | 타입 검사          | `bun run typecheck`                           | 오류 없음                                                  |
+| 2026-12-01 | 린트               | `bun run lint`                                | 오류·경고 없음                                             |
+| 2026-12-01 | 포맷               | `bun run format:check`                        | 통과                                                       |
+| 2026-12-01 | 프로덕션 빌드      | `bun run build`                               | `/pwa` 라우트, PWA 자산 34개                               |
+| 2026-12-01 | 브라우저 E2E       | Playwright 1.65.1 + Chrome, 1440×1000         | 통과                                                       |
+| 2026-12-01 | UI 회귀 E2E        | Playwright 1920×1080, 390×844                 | 통과                                                       |
+| 2026-12-01 | PWA/SEO E2E        | Playwright + fetch                            | 통과                                                       |
+| 2026-12-01 | PWA guide E2E      | Playwright `/pwa` 3개 로케일                  | 통과                                                       |
+| 2026-12-01 | Adjustments E2E    | Playwright 1440×1000, 390×844                 | 5탭, exposure·temperature·reset, 모바일 overflow 없음      |
+| 2026-12-01 | 라이브 Adjustments | Playwright `https://photo.hyns.dev`           | 5탭·exposure·temperature·reset, 44/44 헤더, 오류 0         |
+| 2026-12-01 | 성능 E2E           | Playwright 드래그 80 step                     | desktop 1720ms, mobile 1524ms                              |
+| 2026-12-01 | 오프라인 E2E       | Playwright `context.setOffline(true)`         | PNG 스캔·PWA guide 렌더 성공                               |
+| 2026-12-01 | 모바일 레이아웃    | Playwright 390×844                            | 가로 스크롤 없음                                           |
+| 2026-12-01 | 라이브 E2E         | Playwright `https://photo.hyns.dev`           | 오프라인 scan+guide, HEIC·저장 유지                        |
+| 2026-12-01 | Share E2E          | Playwright Web Share 모킹                     | 데스크톱 Share·모바일 Save to Photos, 다운로드 0건         |
+| 2026-12-01 | 라이브 Share       | `test-share-live.ts` `https://photo.hyns.dev` | 데스크톱 Share·모바일 Save to Photos 2MB PNG, 다운로드 0건 |
 
 ### 브라우저 E2E 상세
 
@@ -87,7 +88,8 @@
 - `test-adjustments.ts`: 5탭, Light 8 슬라이더, Exposure -2로 미리보기 중심이 183,181,179 → 46,45,45로 어두워짐, Temperature +100으로 57,45,34, Reset all로 183,181,179 복귀, Output 탭의 custom width/rotation/flip/file name, 모바일 overflow 없음.
 - 색보정은 스캔 결과를 바꾸지 않고 미리보기·저장 Blob에만 적용한다. `exportKey`에 adjustments JSON을 포함한다.
 - 톤은 256×256 LUT, WB/exposure는 채널 배율, saturation/vibrance/hue는 픽셀 루프, detail은 3×3 unsharp, effects는 vignette/grain/fade로 처리한다.
-- 42개 단위 테스트 통과. 실제 iPhone Safari의 슬라이더 반응성과 12MP Detail 메모리는 실기기 확인이 필요하다.
+- 42개 단위 테스트 통과. 라이브 `photo.hyns.dev`에서도 5탭, exposure/temperature/reset, 44/44 헤더, HEIC·저장 회귀를 확인했다.
+- 실제 iPhone Safari의 슬라이더 반응성과 12MP Detail 메모리는 실기기 확인이 필요하다.
 
 ### 성능 참고
 

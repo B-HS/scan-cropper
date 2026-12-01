@@ -14,3 +14,4 @@
 - CORNERS 타이틀/설명은 제거하고 `sr-only` h1만 남겼다. Reset/Scan은 파일 메타 행의 MODE 탭 오른쪽에 둔다. SCAN RESULT 헤더와 파일 메타 행은 44px로 맞춘다.
 - Photoshop의 전체 Curves·Color Mixer·Selective Color는 이번 5탭에 포함하지 않았다. 필요하면 후속 탭으로 추가한다.
 - 실제 iPhone Safari에서 18개 슬라이더 반응성과 12MP Detail 메모리는 사용자가 실기기에서 확인한다.
+- 앱 배포 커밋은 `d5efe04`, 프로덕션 배포는 `dpl_7tE8j5BXVma12SuEzYkiN14c3MEp`다.

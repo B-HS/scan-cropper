@@ -33,6 +33,7 @@
 - `test-refinements.ts`: 파일 메타 행 44px, SCAN RESULT 헤더 44px, Reset/Scan 파일 메타 행, sr-only 타이틀, 품질 슬라이더 role 확인.
 - flagship·share·formats·PWA guide·PWA/SEO 회귀 통과.
 - `bun run build` 성공, PWA 자산 34개.
+- 라이브 `https://photo.hyns.dev`에서 adjustments·refinements(44/44)·flagship(HEIC/저장)·PWA/SEO E2E를 통과했다.
 
 ## 관련 문서
 
@@ -43,5 +44,5 @@
 
 ## Git·배포
 
-- `dev`에 색보정·헤더 정리 커밋을 만들고 `prod`로 fast-forward한 뒤 push한다.
-- `photo.hyns.dev`에 배포하고 라이브 adjustments E2E를 확인한다.
+- `dev`에 색보정·헤더 정리 커밋 `d5efe04`을 만들고 `prod`로 fast-forward한 뒤 push했다.
+- `photo.hyns.dev`에 배포(`dpl_7tE8j5BXVma12SuEzYkiN14c3MEp`)했고, 라이브 adjustments·refinements·flagship·PWA/SEO E2E를 통과했다.
