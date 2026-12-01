@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, type ChangeEvent, type FC } from 'react'
+import { useRef, useState, type ChangeEvent, type FC, type MouseEvent } from 'react'
 import { ImagePlus, Loader2, RotateCcw, ScanLine } from 'lucide-react'
 import { toast } from 'sonner'
 import { CornerEditor } from '@features/corner-editor/corner-editor'
@@ -8,6 +8,7 @@ import { PhotoDropzone } from '@features/photo-dropzone/photo-dropzone'
 import { SavePanel } from '@features/save-panel/save-panel'
 import { INITIAL_INSET_RATIO, MAX_UPLOAD_MB, SCAN_MODES, type ScanMode } from '@shared/constants/scanner'
 import { IMAGE_LOAD_ERROR_KEY, SCAN_ERROR_KEY } from '@shared/i18n/error-keys'
+import { LOCALE_PATH, LOCALES, LOCALE_LABEL, LOCALE_NAME, type Locale } from '@shared/i18n/locale'
 import type { TranslationKey } from '@shared/i18n/messages/en'
 import { SCAN_MODE_KEY } from '@shared/i18n/scan-mode-keys'
 import { useI18n } from '@shared/i18n/use-i18n'
@@ -21,6 +22,7 @@ import { Button } from '@shared/ui/button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { LanguageSwitcher } from '@shared/ui/language-switcher'
 import { SegmentedControl } from '@shared/ui/segmented-control'
+import { SeoContent } from '@widgets/seo-content/seo-content'
 
 const SCAN_PAINT_DELAY_MS = 30
 
@@ -48,7 +50,7 @@ const signatureOf = (points: readonly Point[], mode: ScanMode) =>
     `${mode}:${points.map((point) => `${point.x.toFixed(2)},${point.y.toFixed(2)}`).join('|')}`
 
 export const DocumentScanner: FC = () => {
-    const { t } = useI18n()
+    const { locale, setLocale, t } = useI18n()
     const fileInputRef = useRef<HTMLInputElement>(null)
     const scanIdRef = useRef(0)
     const loadIdRef = useRef(0)
@@ -185,11 +187,12 @@ export const DocumentScanner: FC = () => {
         setPoints(createInitialPoints(source.width, source.height))
     }
 
-    const handleHomeRequest = () => {
+    const handleBrandClick = (event: MouseEvent<HTMLAnchorElement>) => {
         if (!source) {
             return
         }
 
+        event.preventDefault()
         setIsHomeDialogOpen(true)
     }
 
@@ -205,6 +208,18 @@ export const DocumentScanner: FC = () => {
         setScannedSignature(null)
     }
 
+    const handleLocaleChange = (nextLocale: Locale) => {
+        if (nextLocale === locale) {
+            return
+        }
+
+        setLocale(nextLocale)
+
+        if (!source) {
+            window.location.assign(LOCALE_PATH[nextLocale])
+        }
+    }
+
     return (
         <div className='flex min-h-dvh flex-col'>
             <input
@@ -218,11 +233,11 @@ export const DocumentScanner: FC = () => {
             />
 
             <header className='sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-md'>
-                <div className='mx-auto flex h-12 w-full max-w-[1600px] items-center justify-between gap-3 px-3 sm:px-4 wide-flush-left'>
-                    <button
-                        type='button'
+                <div className='mx-auto flex h-12 w-full max-w-[1600px] items-center justify-between gap-3 px-3 sm:px-4 wide-flush-left wide-flush-right'>
+                    <a
+                        href={LOCALE_PATH[locale]}
                         aria-label={t('brand.name')}
-                        onClick={handleHomeRequest}
+                        onClick={handleBrandClick}
                         className='flex min-w-0 items-center gap-2 text-left transition-opacity hover:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-scan'>
                         <span className='grid size-6 shrink-0 place-items-center rounded-[2px] bg-foreground text-background'>
                             <svg
@@ -242,10 +257,10 @@ export const DocumentScanner: FC = () => {
                             Photo Scanner <span className='text-scan'>&</span> Cropper
                         </span>
                         <span className='hidden text-[9px] tracking-[0.16em] text-muted-foreground uppercase md:inline'>{t('brand.tagline')}</span>
-                    </button>
+                    </a>
 
                     <div className='flex shrink-0 items-center gap-1'>
-                        <LanguageSwitcher />
+                        <LanguageSwitcher onLocaleChange={handleLocaleChange} />
                         {source && (
                             <>
                                 <span aria-hidden='true' className='mx-1 h-4 w-px bg-border' />
@@ -261,13 +276,13 @@ export const DocumentScanner: FC = () => {
 
             {source ? (
                 <main className='mx-auto flex w-full max-w-[1600px] flex-1 flex-col border-x border-border'>
-                    <div className='relative flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2 sm:px-4 wide-flush-left'>
-                        <div className='flex min-w-0 flex-col items-start gap-0.5 lg:absolute lg:top-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:items-center lg:whitespace-nowrap lg:text-center'>
+                    <div className='relative flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2 sm:px-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center'>
+                        <div className='flex min-w-0 flex-col items-start gap-0.5 lg:col-start-2 lg:items-center lg:whitespace-nowrap lg:text-center'>
                             <span className='text-[9px] font-medium tracking-[0.16em] text-muted-foreground uppercase'>{t('editor.eyebrow')}</span>
                             <h1 className='text-sm font-medium tracking-tight sm:text-base'>{t('editor.title')}</h1>
                             <p className='hidden text-[10px] text-muted-foreground xl:block'>{t('editor.subtitle')}</p>
                         </div>
-                        <div className='flex items-center gap-1.5 lg:ml-auto'>
+                        <div className='flex items-center gap-1.5 lg:col-start-3 lg:justify-self-end'>
                             <Button variant='ghost' size='sm' onClick={handleResetPoints} disabled={isLoadingFile}>
                                 <RotateCcw className='size-3' />
                                 {t('editor.reset')}
@@ -281,7 +296,7 @@ export const DocumentScanner: FC = () => {
 
                     <div className='grid flex-1 lg:grid-cols-[minmax(0,1fr)_360px]'>
                         <section className='flex min-w-0 flex-col border-b border-border lg:border-r lg:border-b-0'>
-                            <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2 wide-flush-left'>
+                            <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2'>
                                 <div className='flex min-w-0 items-center gap-2'>
                                     <span className='max-w-[44vw] truncate font-mono text-[11px] sm:max-w-none'>{source.fileName}</span>
                                     <span className='shrink-0 font-mono text-[10px] text-muted-foreground'>
@@ -313,7 +328,7 @@ export const DocumentScanner: FC = () => {
                                 />
                             </div>
 
-                            <div className='flex items-start gap-2 border-t border-border px-3 py-2 text-[10px] leading-4 text-muted-foreground wide-flush-left'>
+                            <div className='flex items-start gap-2 border-t border-border px-3 py-2 text-[10px] leading-4 text-muted-foreground'>
                                 <span aria-hidden='true' className='mt-1.5 size-1 shrink-0 bg-scan' />
                                 <span>
                                     {t('editor.hint')} <span className='hidden sm:inline'>{t('editor.hintKeyboard')}</span>
@@ -334,9 +349,9 @@ export const DocumentScanner: FC = () => {
                     </div>
                 </main>
             ) : (
-                <main className='mx-auto flex w-full max-w-[1600px] flex-1 border-x border-border'>
-                    <div className='grid w-full lg:grid-cols-[1.06fr_0.94fr]'>
-                        <section className='flex flex-col border-b border-border px-4 py-8 sm:px-6 lg:border-r lg:border-b-0 lg:px-8 lg:py-10 wide-flush-left'>
+                <main className='mx-auto flex w-full max-w-[1600px] flex-1 flex-col border-x border-border'>
+                    <div className='grid w-full lg:min-h-[calc(100dvh-3rem)] lg:grid-cols-[1.06fr_0.94fr]'>
+                        <section className='flex flex-col justify-between border-b border-border px-4 py-8 sm:px-6 lg:border-r lg:border-b-0 lg:px-8 lg:py-10'>
                             <div>
                                 <span className='inline-flex items-center gap-2 text-[9px] font-medium tracking-[0.16em] text-muted-foreground uppercase'>
                                     <span aria-hidden='true' className='size-1.5 bg-scan' />
@@ -352,9 +367,11 @@ export const DocumentScanner: FC = () => {
                                 <p className='mt-6 max-w-[48ch] text-[13px] leading-6 text-muted-foreground'>{t('hero.description')}</p>
                             </div>
 
-                            <ul className='mt-8 grid gap-x-6 gap-y-4 sm:grid-cols-3'>
+                            <ul className='mt-12 grid border-t border-border sm:grid-cols-3'>
                                 {FEATURES.map((feature, index) => (
-                                    <li key={feature.titleKey} className='flex flex-col gap-1.5'>
+                                    <li
+                                        key={feature.titleKey}
+                                        className='flex flex-col gap-2 border-b border-border py-3 sm:border-b-0 sm:border-r sm:px-3 sm:first:pl-0 sm:last:border-r-0 sm:last:pr-0'>
                                         <span className='font-mono text-[9px] text-scan'>0{index + 1}</span>
                                         <span className='text-[11px] font-medium'>{t(feature.titleKey)}</span>
                                         <span className='text-[10px] leading-4 text-muted-foreground'>{t(feature.bodyKey)}</span>
@@ -365,12 +382,28 @@ export const DocumentScanner: FC = () => {
 
                         <PhotoDropzone onFile={(file) => void handleFile(file)} onPick={handlePick} isLoading={isLoadingFile} />
                     </div>
+                    <SeoContent />
                 </main>
             )}
 
             <footer className='border-t border-border'>
-                <div className='mx-auto flex w-full max-w-[1600px] items-center px-3 py-2 text-[9px] tracking-[0.08em] text-muted-foreground uppercase wide-flush-left'>
+                <div className='mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-3 py-2 text-[9px] tracking-[0.08em] text-muted-foreground uppercase wide-flush-left wide-flush-right'>
                     <span>{t('footer.local')}</span>
+                    {!source && (
+                        <nav aria-label={t('language.label')} className='flex items-center gap-3'>
+                            {LOCALES.map((value) => (
+                                <a
+                                    key={value}
+                                    href={LOCALE_PATH[value]}
+                                    hrefLang={value}
+                                    aria-label={LOCALE_NAME[value]}
+                                    aria-current={value === locale ? 'page' : undefined}
+                                    className='transition-colors hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-scan aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4'>
+                                    {LOCALE_LABEL[value]}
+                                </a>
+                            ))}
+                        </nav>
+                    )}
                 </div>
             </footer>
 

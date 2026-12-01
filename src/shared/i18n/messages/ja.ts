@@ -60,7 +60,6 @@ export const ja: Record<TranslationKey, string> = {
     'save.resolution': '解像度',
     'save.format': '形式',
     'save.quality': '品質',
-    'save.qualityLossless': 'PNGは可逆圧縮です',
     'save.estimatedSize': '推定サイズ',
     'save.calculating': '計算中',
     'save.outputSize': '{width} × {height}px',
@@ -83,6 +82,44 @@ export const ja: Record<TranslationKey, string> = {
     'resolution.50': '50%',
     'resolution.25': '25%',
     'footer.local': '画像はブラウザ内でのみ処理されます。',
+    'seo.title': 'ドキュメントスキャナー・切り抜き — 無料オンラインスキャン',
+    'seo.description': '傾いた写真の四隅をドラッグするだけで、まっすぐなスキャンに補正。PNG・JPGで保存でき、画像はブラウザ内だけで処理されます。',
+    'seo.ogAlt': 'Photo Scanner & Cropper: 書類写真の四隅ハンドルと平らなスキャンプレビュー。',
+    'seo.heading': 'どんな角度の写真も、画像を外に送らずに平らなスキャンへ。',
+    'seo.updated': '2026年12月1日更新',
+    'seo.byline': '制作: Hyunseok Byun',
+    'seo.howItWorks': '使い方',
+    'seo.intro':
+        'Photo Scanner & Cropper は、ページの写真をまっすぐで読みやすいスキャンに変える無料のブラウザツールです。処理はすべて端末内で行われるため、写真がブラウザの外に送信されることはありません。',
+    'seo.introSecondary':
+        'レシート、契約書、本のページ、ホワイトボードなど、斜めから撮った書類に使えます。4点の遠近変換で傾きを除き、PNGまたはJPGで保存できる画像にします。',
+    'seo.step1.title': '写真をドロップ',
+    'seo.step1.body': 'JPG、PNG、WEBP、AVIF、HEIC、TIFF、BMP、GIF、ICO ファイルを選択するか、ページにドラッグします。最大40MBまで対応します。',
+    'seo.step2.title': '四隅を合わせる',
+    'seo.step2.body': '書類の各角にハンドルをドラッグします。ドラッグ中は3倍ルーペで正確なピクセルを確認でき、方向キーで微調整できます。',
+    'seo.step3.title': '遠近を補正',
+    'seo.step3.body': 'ホモグラフィを解いて選択範囲を平らな長方形に再サンプリングします。カラー、グレースケール、適応白黒モードを使用できます。',
+    'seo.step4.title': 'スキャンを保存',
+    'seo.step4.body':
+        '解像度を選び、必要なら回転・反転して出力サイズを確認し、PNGまたはJPGでダウンロードします。推定サイズは実際にエンコードしたファイルから計算します。',
+    'seo.detail1.title': 'プライバシー第一',
+    'seo.detail1.body':
+        'アップロード先もクラウド処理もありません。画像はブラウザタブ内でデコード、変形、補正、エンコードされます。初回訪問後はオフラインでも使用できます。',
+    'seo.detail2.title': '形式と出力',
+    'seo.detail2.body':
+        '一般的な形式はブラウザが直接デコードします。HEICとTIFFは必要に応じて同梱のデコーダーで処理します。出力は選択した解像度のきれいなPNG、または品質を調整したJPGです。',
+    'seo.detail3.title': '読みやすいページのために',
+    'seo.detail3.body':
+        '白黒モードはガウス適応しきい値で紙とインクを分離します。芸術的なフィルターや写真補正ではなく、テキスト書類のための機能です。',
+    'seo.whyTitle': 'なぜ4点補正なのか',
+    'seo.whyBody':
+        '斜めから撮影すると長方形は台形になります。4つの角があれば遠近変換を推定できます。その四角形を長方形に戻すことで傾きが消え、ページの比率が保たれ、写真ではなくスキャンのように読めます。',
+    'seo.tipsTitle': 'きれいにスキャンするコツ',
+    'seo.tipsBody':
+        'ページをフレームいっぱいに入れ、強い影を避け、4つのハンドルを紙の縁の内側に置きます。角が見えにくいときはルーペを合わせ、方向キーで1ピクセルずつ調整します。角を変えたら再スキャンして、プレビューと保存結果を一致させます。',
+    'seo.formatsTitle': '対応入力形式',
+    'seo.formatsBody': 'JPG、PNG、WEBP、AVIF、HEIC/HEIF、TIFF、BMP、GIF、ICO。SVG、PDF、RAW、PSD、JPEG 2000 は入力として対応していません。',
+    'seo.contact': 'お問い合わせ:',
     'errors.loadUnsupported': '対応していない画像形式です。JPG、PNG、HEIC、AVIF、TIFF、WEBP、BMP、GIF、ICO を使用してください。',
     'errors.loadTooLarge': 'ファイルが大きすぎます。{size}MB以下のファイルを使用してください。',
     'errors.loadUnreadable': 'このブラウザで画像を開けませんでした。JPGまたはPNGに変換してください。',

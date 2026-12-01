@@ -129,4 +129,8 @@
     .wide-flush-left {
         padding-left: 0;
     }
+
+    .wide-flush-right {
+        padding-right: 0;
+    }
 }

@@ -194,7 +194,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
     }, [customWidth, exportKey, flipX, flipY, format, quality, resolution, result, rotation])
 
     return (
-        <aside className='flex min-h-0 flex-col bg-background lg:sticky lg:top-12 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:border-l lg:border-border'>
+        <aside className='flex min-h-0 flex-col bg-background lg:sticky lg:top-12 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto'>
             <div className='flex items-center justify-between gap-2 border-b border-border px-3 py-2'>
                 <h2 className='text-[10px] font-medium tracking-[0.16em] uppercase'>{t('result.title')}</h2>
                 {result &&
@@ -287,7 +287,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                         />
                     </div>
 
-                    <div className='grid grid-cols-2 gap-2'>
+                    <div className={cn('grid gap-2', format === 'jpeg' ? 'grid-cols-2' : 'grid-cols-1')}>
                         <div>
                             <span className='mb-1 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
                                 {t('save.format')}
@@ -300,24 +300,27 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                 disabled={!result}
                             />
                         </div>
-                        <div>
-                            <div className='mb-1 flex items-center justify-between'>
-                                <span className='text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>{t('save.quality')}</span>
-                                <span className='font-mono text-[9px] text-muted-foreground'>{qualityPercent}%</span>
+                        {format === 'jpeg' && (
+                            <div>
+                                <div className='mb-1 flex items-center justify-between'>
+                                    <span className='text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
+                                        {t('save.quality')}
+                                    </span>
+                                    <span className='font-mono text-[9px] text-muted-foreground'>{qualityPercent}%</span>
+                                </div>
+                                <input
+                                    type='range'
+                                    min={QUALITY_MIN}
+                                    max={QUALITY_MAX}
+                                    step={1}
+                                    value={qualityPercent}
+                                    onChange={(event) => setQuality(Number(event.target.value) / 100)}
+                                    disabled={!result}
+                                    aria-label={t('save.quality')}
+                                    className='range-edge w-full'
+                                />
                             </div>
-                            <input
-                                type='range'
-                                min={QUALITY_MIN}
-                                max={QUALITY_MAX}
-                                step={1}
-                                value={qualityPercent}
-                                onChange={(event) => setQuality(Number(event.target.value) / 100)}
-                                disabled={!result || format === 'png'}
-                                aria-label={t('save.quality')}
-                                className='range-edge w-full'
-                            />
-                            {format === 'png' && <p className='mt-1 text-[9px] leading-3 text-muted-foreground'>{t('save.qualityLossless')}</p>}
-                        </div>
+                        )}
                     </div>
 
                     <div className='flex items-baseline justify-between gap-2 border-t border-border pt-3'>

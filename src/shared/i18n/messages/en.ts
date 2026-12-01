@@ -58,7 +58,6 @@ export const en = {
     'save.resolution': 'Resolution',
     'save.format': 'Format',
     'save.quality': 'Quality',
-    'save.qualityLossless': 'PNG is lossless',
     'save.estimatedSize': 'Estimated size',
     'save.calculating': 'Calculating',
     'save.outputSize': '{width} × {height} px',
@@ -81,6 +80,47 @@ export const en = {
     'resolution.50': '50%',
     'resolution.25': '25%',
     'footer.local': 'Images are processed only in your browser.',
+    'seo.title': 'Document Scanner & Cropper — Free Online Scan',
+    'seo.description':
+        'Turn a phone photo into a flat, clean scan. Drag four corners, correct perspective, and download PNG or JPG. All processing stays in your browser — no upload.',
+    'seo.ogAlt': 'Photo Scanner & Cropper: a document photo with four draggable corner handles and a flat scan preview.',
+    'seo.heading': 'A flat scan from any angle, without sending your photo anywhere.',
+    'seo.updated': 'Updated December 1, 2026',
+    'seo.byline': 'Built by Hyunseok Byun',
+    'seo.howItWorks': 'How it works',
+    'seo.intro':
+        'Photo Scanner & Cropper is a free browser tool for turning a photo of a page into a straight, readable scan. It runs entirely on your device, so the photo never leaves your browser.',
+    'seo.introSecondary':
+        'Use it for receipts, contracts, book pages, whiteboards, or any document photographed at an angle. The four-point perspective transform removes the tilt and produces an image you can keep as PNG or JPG.',
+    'seo.step1.title': 'Drop a photo',
+    'seo.step1.body': 'Choose a JPG, PNG, WEBP, AVIF, HEIC, TIFF, BMP, GIF, or ICO file, or drag it onto the page. Files up to 40 MB are supported.',
+    'seo.step2.title': 'Place four corners',
+    'seo.step2.body':
+        'Drag a handle to each corner of the document. The 3× loupe shows the exact pixels while you drag, and the arrow keys make fine adjustments.',
+    'seo.step3.title': 'Correct perspective',
+    'seo.step3.body':
+        'The scanner solves a homography and resamples the selection into a flat rectangle. Color, grayscale, and adaptive black-and-white modes are available.',
+    'seo.step4.title': 'Save the scan',
+    'seo.step4.body':
+        'Pick a resolution, rotate or flip if needed, check the exact output size, and download a PNG or JPG. The estimated size comes from the same encoded file.',
+    'seo.detail1.title': 'Private by design',
+    'seo.detail1.body':
+        'There is no upload endpoint and no cloud processing. Images are decoded, warped, enhanced, and encoded in the browser tab. The app also works offline after the first visit.',
+    'seo.detail2.title': 'Formats and output',
+    'seo.detail2.body':
+        'Native browser decoding covers the common formats. HEIC and TIFF fall back to bundled decoders when needed. Output is a clean PNG or a quality-controlled JPG at the resolution you choose.',
+    'seo.detail3.title': 'Built for readable pages',
+    'seo.detail3.body':
+        'The black-and-white mode uses a Gaussian adaptive threshold to separate paper from ink. It is designed for text documents, not for artistic filters or photo retouching.',
+    'seo.whyTitle': 'Why four-point correction?',
+    'seo.whyBody':
+        'A photo taken at an angle turns a rectangle into a trapezoid. Four corner points are enough to estimate the perspective transform. Mapping that quadrilateral back to a rectangle removes the tilt and keeps the page proportions, so the result reads like a scan instead of a photo.',
+    'seo.tipsTitle': 'Tips for a clean scan',
+    'seo.tipsBody':
+        'Fill the frame with the page, avoid harsh shadows, and keep the four handles just inside the paper edge. If a corner is hard to see, drag the loupe over it and use the arrow keys for a one-pixel adjustment. Rescan after changing the corners so the export matches the preview.',
+    'seo.formatsTitle': 'Supported input formats',
+    'seo.formatsBody': 'JPG, PNG, WEBP, AVIF, HEIC/HEIF, TIFF, BMP, GIF, and ICO. SVG, PDF, RAW, PSD, and JPEG 2000 are not supported as inputs.',
+    'seo.contact': 'Questions or feedback:',
     'errors.loadUnsupported': 'Unsupported image format. Use JPG, PNG, HEIC, AVIF, TIFF, WEBP, BMP, GIF, or ICO.',
     'errors.loadTooLarge': 'This file is too large. Use a file under {size} MB.',
     'errors.loadUnreadable': 'This browser could not open the image. Convert it to JPG or PNG and try again.',

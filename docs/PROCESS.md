@@ -187,3 +187,60 @@ Bun 1.4.5, 개발 기기. 2400×3200 입력(7.68MP) → 2241×2920 결과.
 
 - UI 정렬·홈 모달·하단 정리 변경을 후속 커밋으로 기록했다.
 - 원격 저장소가 없어 push는 수행하지 않았다.
+
+## PWA·오프라인·SEO·Vercel·UI 회귀 수정 (2026-12-01)
+
+### 체크리스트
+
+- [x] 히어로 좌측 패딩과 01/02/03 feature 카드 테두리·하단 정렬 복원
+- [x] 에디터 타이틀을 3열 그리드로 바꿔 top bar 세로 중앙 정렬
+- [x] SCAN RESULT 좌측 이중 구분선 제거, PNG 선택 시 품질 슬라이더 숨김
+- [x] 1600px 이상 헤더 우측 패딩 제거(`wide-flush-right`)
+- [x] `/`, `/ko`, `/ja` 로케일 경로와 서버 렌더링 metadata·hreflang
+- [x] PWA manifest·아이콘·서비스 워커·오프라인 precache
+- [x] title·description·canonical·OG/Twitter·JSON-LD·sitemap·robots·보안 헤더
+- [x] Vercel Analytics·Speed Insights·OpenTelemetry 패키지와 `vercel.json`
+- [x] 디자인 정리 스크린샷·OG 이미지·PWA 스크린샷 재생성
+- [x] 타입·린트·포맷·단위 테스트·프로덕션 빌드·브라우저 E2E
+- [x] README·PROCESS·QA·memory·history·feedback·acknowledge 기록
+- [ ] `dev` 커밋·push, `prod` 브랜치 생성, Vercel 프로젝트 연결·배포
+
+### 결정
+
+- 히어로 콘텐츠는 프레임 테두리 안쪽 패딩을 유지한다. 헤더와 footer만 1600px 이상에서 flush-left/right로 맞춘다. 에디터 파일 메타·힌트는 캔버스 패딩과 같은 12px을 쓴다.
+- 에디터 타이틀은 절대 위치 대신 `lg:grid-cols-[1fr_auto_1fr]` 3열 그리드로 배치한다. 행 높이가 타이틀 블록을 포함해 세로 중앙에서 잘리지 않는다.
+- SCAN RESULT 레일의 `border-l`을 제거하고 왼쪽 섹션의 `border-r`만 남겨 1px 구분선을 유지한다.
+- PNG는 quality가 의미 없으므로 슬라이더를 조건부 렌더링하지 않는다. FORMAT은 PNG일 때 1열, JPG일 때 2열로 배치한다.
+- 다국어 SEO를 위해 클라이언트 저장소만 쓰던 i18n을 URL 기반으로 바꾼다. `/`는 EN, `/ko`는 KO, `/ja`는 JA이며 각 경로가 고유 metadata와 `<html lang>`을 가진다.
+- 로케일 전환은 홈에서 경로 이동, 편집 중에는 상태를 유지하는 클라이언트 전환을 쓴다. `localStorage`의 마지막 언어는 `/` 방문 시 해당 경로로 이동하는 데만 사용한다.
+- JSON-LD는 `WebSite`, `WebPage`, `WebApplication`, `Person`, `ImageObject` `@graph`를 쓴다. FAQPage와 HowTo는 Google rich result에서 retired/removed라 넣지 않는다.
+- SEO 콘텐츠는 500단어 이상의 사용 방법·개인정보·형식·보정 원리·팁 섹션을 홈 아래에 서버 렌더링한다. 작성자 Hyunseok Byun, 이메일 hs@gumyo.net, 도메인 photo.hyns.dev를 metadata·JSON-LD·화면에 일치시킨다.
+- PWA는 `manifest.ts`와 빌드 후 생성하는 `public/sw.js`로 구현한다. BUILD_ID를 캐시 버전으로 쓰고 `.next/static` 전체와 `/`, `/ko`, `/ja` HTML을 precache한다. navigation은 network-first, 정적 자산은 cache-first다.
+- HEIC 디코더가 eval을 사용해 CSP에 `unsafe-eval`을 허용한다. 외부 script 출처와 object/frame은 계속 제한한다.
+- Vercel 패키지는 `VERCEL=1`일 때만 렌더링·등록한다. 로컬 프로덕션 E2E에서 404 스크립트가 생기지 않게 하기 위해서다.
+- GitHub는 `dev`를 통합, `prod`를 프로덕션 브랜치로 쓴다. Vercel은 `vercel.json`의 Bun 설치·빌드 명령을 따른다.
+
+### 검증
+
+| 날짜       | 검증             | 도구                                      | 결과                                                                                  |
+| ---------- | ---------------- | ----------------------------------------- | ------------------------------------------------------------------------------------- |
+| 2026-12-01 | UI 정렬 E2E      | Playwright + Chrome 1920×1080             | 브랜드 160, 히어로 193, 헤더 우측 1760, 타이틀 중심 960, feature 테두리 1px, 메타 173 |
+| 2026-12-01 | 이중 선·품질 E2E | Playwright                                | SCAN RESULT 좌측 1px/0px, PNG 슬라이더 0개, JPG 1개, PNG 재선택 0개                   |
+| 2026-12-01 | 홈 모달·링크 E2E | Playwright                                | 워드마크 링크, EN/KO 모달, 취소 유지, Go home 초기화, 헤더 우측 flush                 |
+| 2026-12-01 | 모바일           | Playwright 390×844                        | 브랜드 x=12, 가로 오버플로 없음                                                       |
+| 2026-12-01 | PWA/SEO E2E      | Playwright + fetch                        | title 49자, description 158자, JSON-LD 5타입, manifest 3아이콘, OG 63KB               |
+| 2026-12-01 | 오프라인         | Playwright `context.setOffline(true)`     | SW 제어 후 새로고침·PNG 업로드·스캔·다운로드 활성화 성공                              |
+| 2026-12-01 | 회귀             | `test-flagship.ts`                        | HEIC 609×838, 저장 옵션 400×291 7.6KB, EN/KO/JA, 오류·외부 요청 0건                   |
+| 2026-12-01 | 단위·정적 검사   | `bun test`, typecheck, lint, format:check | 21 pass, 오류 없음                                                                    |
+| 2026-12-01 | 프로덕션 빌드    | `bun run build`                           | 정적 라우트 생성, PWA 자산 27개                                                       |
+
+- PWA precache는 `.next/static` 전체와 아이콘·OG·스크린샷·manifest·세 로케일 HTML을 포함한다.
+- `public/screenshots/home-wide.png`는 1200×630, `home-mobile.png`는 390×844로 생성했다.
+- `docs/assets/photo-scanner-preview.png`는 최종 프로덕션 1440×1000 에디터 결과 화면으로 교체했다.
+- 콘솔 오류 0건, 페이지 오류 0건, 외부 네트워크 요청 0건.
+
+### Git·배포
+
+- `dev` 브랜치에 변경을 커밋하고 `B-HS/scan-cropper` 원격에 push한다.
+- `prod` 브랜치를 만들어 프로덕션 기준으로 사용하고 GitHub 기본 브랜치로 설정한다.
+- Vercel CLI로 `scan-cropper` 프로젝트를 GitHub 저장소에 연결하고 프로덕션 배포를 실행한다. 도메인 등 나머지 설정은 사용자가 처리한다.

@@ -60,7 +60,6 @@ export const ko: Record<TranslationKey, string> = {
     'save.resolution': '해상도',
     'save.format': '형식',
     'save.quality': '품질',
-    'save.qualityLossless': 'PNG는 무손실입니다',
     'save.estimatedSize': '예상 용량',
     'save.calculating': '계산 중',
     'save.outputSize': '{width} × {height}px',
@@ -83,6 +82,46 @@ export const ko: Record<TranslationKey, string> = {
     'resolution.50': '50%',
     'resolution.25': '25%',
     'footer.local': '이미지는 브라우저 안에서만 처리됩니다.',
+    'seo.title': '문서 스캐너·자르기 — 무료 온라인 스캔',
+    'seo.description':
+        '비스듬한 사진을 네 꼭짓점으로 펴서 깨끗한 스캔본으로 만드세요. 원근을 보정하고 PNG·JPG로 저장하며, 모든 처리는 브라우저 안에서만 이루어집니다.',
+    'seo.ogAlt': 'Photo Scanner & Cropper: 문서 사진의 네 모서리 핸들과 평평한 스캔 미리보기.',
+    'seo.heading': '어느 각도에서 찍어도, 사진을 밖으로 보내지 않고 평평한 스캔으로.',
+    'seo.updated': '2026년 12월 1일 업데이트',
+    'seo.byline': '제작: Hyunseok Byun',
+    'seo.howItWorks': '사용 방법',
+    'seo.intro':
+        'Photo Scanner & Cropper는 페이지 사진을 반듯하고 읽기 쉬운 스캔본으로 바꾸는 무료 브라우저 도구입니다. 모든 처리가 기기 안에서 실행되므로 사진은 브라우저 밖으로 나가지 않습니다.',
+    'seo.introSecondary':
+        '영수증, 계약서, 책 페이지, 화이트보드처럼 비스듬히 찍은 문서에 사용하세요. 네 점 원근 변환이 기울기를 없애고 PNG 또는 JPG로 보관할 수 있는 이미지를 만듭니다.',
+    'seo.step1.title': '사진 올리기',
+    'seo.step1.body': 'JPG, PNG, WEBP, AVIF, HEIC, TIFF, BMP, GIF, ICO 파일을 선택하거나 페이지로 끌어다 놓으세요. 최대 40MB까지 지원합니다.',
+    'seo.step2.title': '네 꼭짓점 맞추기',
+    'seo.step2.body':
+        '문서의 각 모서리로 핸들을 드래그하세요. 드래그하는 동안 3배 확대경이 정확한 픽셀을 보여 주고, 방향키로 미세 조정할 수 있습니다.',
+    'seo.step3.title': '원근 보정',
+    'seo.step3.body': '호모그래피를 풀어 선택 영역을 평평한 사각형으로 다시 샘플링합니다. 컬러, 그레이스케일, 적응형 흑백 모드를 사용할 수 있습니다.',
+    'seo.step4.title': '스캔본 저장',
+    'seo.step4.body':
+        '해상도를 고르고 필요하면 회전·반전한 뒤 정확한 출력 크기를 확인하고 PNG 또는 JPG로 다운로드하세요. 예상 용량은 실제 인코딩한 파일에서 계산합니다.',
+    'seo.detail1.title': '처음부터 프라이버시 중심',
+    'seo.detail1.body':
+        '업로드 서버도, 클라우드 처리도 없습니다. 이미지는 브라우저 탭 안에서 디코딩·워프·보정·인코딩됩니다. 첫 방문 후에는 오프라인에서도 사용할 수 있습니다.',
+    'seo.detail2.title': '형식과 출력',
+    'seo.detail2.body':
+        '일반적인 형식은 브라우저가 직접 디코딩합니다. HEIC와 TIFF는 필요할 때 포함된 디코더로 처리합니다. 출력은 선택한 해상도의 깨끗한 PNG 또는 품질을 조절한 JPG입니다.',
+    'seo.detail3.title': '읽기 좋은 페이지를 위해',
+    'seo.detail3.body':
+        '흑백 모드는 가우시안 적응형 임계값으로 종이와 글자를 분리합니다. 예술적 필터나 사진 보정이 아니라 텍스트 문서를 위한 기능입니다.',
+    'seo.whyTitle': '왜 네 점 보정인가요?',
+    'seo.whyBody':
+        '비스듬히 찍은 사진에서는 직사각형이 사다리꼴로 바뀝니다. 네 꼭짓점이면 원근 변환을 추정하기에 충분합니다. 그 사각형을 다시 직사각형으로 매핑하면 기울기가 사라지고 페이지 비율이 유지되어 사진이 아닌 스캔본처럼 읽힙니다.',
+    'seo.tipsTitle': '깨끗한 스캔을 위한 팁',
+    'seo.tipsBody':
+        '페이지가 프레임을 채우도록 찍고, 강한 그림자를 피하고, 네 핸들을 종이 가장자리 안쪽에 두세요. 모서리가 잘 보이지 않으면 확대경을 그 위로 옮기고 방향키로 1픽셀씩 조정하세요. 꼭짓점을 바꾼 뒤에는 다시 스캔해 미리보기와 저장 결과를 맞추세요.',
+    'seo.formatsTitle': '지원 입력 형식',
+    'seo.formatsBody': 'JPG, PNG, WEBP, AVIF, HEIC/HEIF, TIFF, BMP, GIF, ICO. SVG, PDF, RAW, PSD, JPEG 2000은 입력으로 지원하지 않습니다.',
+    'seo.contact': '문의·피드백:',
     'errors.loadUnsupported': '지원하지 않는 이미지 형식입니다. JPG, PNG, HEIC, AVIF, TIFF, WEBP, BMP, GIF, ICO를 사용해 주세요.',
     'errors.loadTooLarge': '파일이 너무 큽니다. {size}MB 이하 파일을 사용해 주세요.',
     'errors.loadUnreadable': '이 브라우저에서 이미지를 열 수 없습니다. JPG 또는 PNG로 변환해 주세요.',
