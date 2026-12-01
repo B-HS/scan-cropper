@@ -14,6 +14,8 @@ i18n·저장 패널·확대경·엣지 디자인 기록은 [2026-12-01-i18n-save
 
 Curves·Color Mixer 기록은 [2026-12-01-curves-color-mixer.md](./history/2026-12-01-curves-color-mixer.md)에 있다.
 
+모바일 사진 앱 저장 기록은 [2026-12-01-mobile-save.md](./history/2026-12-01-mobile-save.md)에 있다.
+
 ## UI 정렬·홈 모달·하단 정리 (2026-12-01)
 
 ### 체크리스트
@@ -196,46 +198,6 @@ Curves·Color Mixer 기록은 [2026-12-01-curves-color-mixer.md](./history/2026-
 - `dev`에 성능·PWA 안내 커밋 `f698bac`을 만들고 `prod`로 fast-forward한 뒤 push했다.
 - `photo.hyns.dev` 프로덕션 배포에 반영했고, 라이브 PWA/SEO·guide·flagship E2E도 통과했다. 최종 커밋 `f698bac`, 배포 `dpl_ERxpxqNvewezkPNHRm8vVSQgqBao`.
 
-## 모바일 사진 앱 저장 (2026-12-01)
-
-### 체크리스트
-
-- [x] Web Share API 파일 공유 감지와 모바일/데스크톱 분기
-- [x] 모바일 주 버튼 `Save to Photos`, 보조 `Download file`; 데스크톱 `Share` 보조 버튼
-- [x] 공유 취소 `AbortError` 무시, 실패 토스트, PWA 안내 페이지 저장 섹션
-- [x] EN/KO/JA 문구와 `errors.shareFailed`
-- [x] `useSyncExternalStore` 기반 capability 감지로 setState-in-effect 제거
-- [x] mocked Web Share E2E, flagship·refinements·PWA guide·PWA/SEO 회귀
-- [x] 타입·린트·포맷·단위 테스트·프로덕션 빌드
-- [x] 커밋·push·배포·라이브 확인
-
-### 결정
-
-- 웹/PWA는 사진 라이브러리에 직접 쓸 수 없다. Web Share API로 시스템 공유 시트를 띄우고 사용자가 `사진에 저장`을 선택하는 방식이 표준 경로다.
-- 모바일에서 공유가 지원되면 주 버튼을 `Save to Photos`로 바꾸고 `Download file`을 보조로 둔다. 데스크톱은 기존 Download를 주 버튼으로 유지하고 공유 지원 시 `Share` 보조 버튼을 둔다.
-- `navigator.canShare({ files })`가 false이거나 API가 없으면 기존 Download 경로로 fallback한다.
-- 공유 취소는 오류가 아니므로 토스트를 띄우지 않는다. 공유 성공 토스트도 띄우지 않는다. 웹은 사용자가 실제로 사진 앱에 저장했는지 알 수 없다.
-- capability 감지는 `useSyncExternalStore`로 서버 스냅샷을 false로 두고 클라이언트에서 한 번만 계산해 캐시한다. effect 안의 동기 setState를 피한다.
-- PWA 안내 페이지에 `Saving to Photos` 섹션을 추가해 웹의 제약과 공유 시트 사용법을 설명한다.
-
-### 검증
-
-| 날짜       | 검증         | 도구                                      | 결과                                                                    |
-| ---------- | ------------ | ----------------------------------------- | ----------------------------------------------------------------------- |
-| 2026-12-01 | Share E2E    | Playwright `addInitScript` Web Share 모킹 | 데스크톱 `Share`·모바일 `Save to Photos`가 2MB PNG를 공유, 다운로드 0건 |
-| 2026-12-01 | 회귀         | flagship·refinements·PWA guide·PWA/SEO    | 전부 통과, 콘솔·페이지 오류 0건                                         |
-| 2026-12-01 | 단위·정적    | `bun test`, typecheck, lint, format       | 35 pass, 오류 없음                                                      |
-| 2026-12-01 | 빌드         | `bun run build`                           | 성공, PWA 자산 34개                                                     |
-| 2026-12-01 | 라이브 Share | `test-share-live.ts`                      | 데스크톱 Share·모바일 Save to Photos 2MB PNG, 다운로드 0건              |
-
-- 실제 iPhone Safari의 공유 시트와 `사진에 저장`은 실기기에서 확인해야 한다. 자동 E2E는 Web Share API 호출과 파일 전달만 검증한다.
-- 상세: `docs/memory/mobile-saving.md`, `docs/quality-assurance/scanframe.md`.
-
-### Git·배포
-
-- `dev`에 모바일 저장 커밋 `d9f5d43`을 만들고 `prod`로 fast-forward한 뒤 push했다.
-- `photo.hyns.dev`에 배포(`dpl_B1aMWJmTrtE5YSmrmQg447dTkYMP`)했고, 라이브 share·PWA/SEO·guide E2E를 통과했다.
-
 ## Selective Color·Parametric·성능 (2026-12-01)
 
 ### 체크리스트
@@ -278,3 +240,27 @@ Curves·Color Mixer 기록은 [2026-12-01-curves-color-mixer.md](./history/2026-
 
 - `dev`에 커밋 `a6a2c32`을 만들고 `prod`로 fast-forward해 push했다.
 - `photo.hyns.dev`에 배포(`dpl_DRn2ZWAojzqhcdDsdABRmhM3sQoB`)했고, 라이브 adjustments·refinements·flagship·share·PWA guide/SEO E2E를 통과했다.
+
+## 히어로 패딩·특징 행 정리 (2026-12-01)
+
+### 체크리스트
+
+- [x] 히어로 섹션의 통짜 패딩 제거, 상단은 드롭 패널과 같은 `p-4 sm:p-6`
+- [x] 01/02/03 특징 행을 섹션 폭 전체의 선 그리드로 변경
+- [x] refinements E2E로 24px 정렬·전체 폭 선 확인
+- [x] edge-design 문서 기록
+
+### 결정
+
+- 왼쪽 상단과 오른쪽 DROP/SELECT 패딩을 모두 24px로 맞춘다.
+- 특징 행은 섹션 패딩 없이 폭 전체를 쓰고, 셀 텍스트만 24px로 들여쓴다. 카드 배경/그림자 없이 선으로만 나눈다.
+
+### 검증
+
+| 날짜       | 검증   | 도구                 | 결과                                                                                  |
+| ---------- | ------ | -------------------- | ------------------------------------------------------------------------------------- |
+| 2026-12-01 | UI E2E | Playwright 1920×1080 | heroX 185, feature row frame+1, 첫 특징 텍스트 frame+25, dropzone label +24, 오류 0건 |
+
+### Git·배포
+
+- 히어로 정리 커밋을 만들고 `prod`로 fast-forward해 push한 뒤 배포한다.

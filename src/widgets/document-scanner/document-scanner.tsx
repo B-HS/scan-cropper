@@ -333,8 +333,8 @@ export const DocumentScanner: FC = () => {
             ) : (
                 <main className='mx-auto flex w-full max-w-[1600px] flex-1 flex-col border-x border-border'>
                     <div className='grid w-full lg:min-h-[calc(100dvh-3rem)] lg:grid-cols-[1.06fr_0.94fr]'>
-                        <section className='flex flex-col justify-between border-b border-border px-4 py-8 sm:px-6 lg:border-r lg:border-b-0 lg:px-8 lg:py-10'>
-                            <div>
+                        <section className='flex flex-col justify-between border-b border-border lg:border-r lg:border-b-0'>
+                            <div className='p-4 sm:p-6'>
                                 <span className='inline-flex items-center gap-2 text-[9px] font-medium tracking-[0.16em] text-muted-foreground uppercase'>
                                     <span aria-hidden='true' className='size-1.5 bg-scan' />
                                     {t('hero.badge')}
@@ -359,7 +359,7 @@ export const DocumentScanner: FC = () => {
                                 {FEATURES.map((feature, index) => (
                                     <li
                                         key={feature.titleKey}
-                                        className='flex flex-col gap-2 border-b border-border py-3 sm:border-b-0 sm:border-r sm:px-3 sm:first:pl-0 sm:last:border-r-0 sm:last:pr-0'>
+                                        className='flex flex-col gap-2 border-b border-border px-4 py-4 last:border-b-0 sm:border-b-0 sm:border-r sm:px-6 sm:last:border-r-0'>
                                         <span className='font-mono text-[9px] text-scan'>0{index + 1}</span>
                                         <span className='text-[11px] font-medium'>{t(feature.titleKey)}</span>
                                         <span className='text-[10px] leading-4 text-muted-foreground'>{t(feature.bodyKey)}</span>
