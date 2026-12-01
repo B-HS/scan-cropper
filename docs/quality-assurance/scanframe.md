@@ -2,20 +2,21 @@
 
 ## 실행한 검증
 
-| 날짜       | 검증            | 명령 또는 도구                        | 결과                          |
-| ---------- | --------------- | ------------------------------------- | ----------------------------- |
-| 2026-12-01 | 단위 테스트     | `bun test`                            | 35 pass, 0 fail               |
-| 2026-12-01 | 타입 검사       | `bun run typecheck`                   | 오류 없음                     |
-| 2026-12-01 | 린트            | `bun run lint`                        | 오류·경고 없음                |
-| 2026-12-01 | 포맷            | `bun run format:check`                | 통과                          |
-| 2026-12-01 | 프로덕션 빌드   | `bun run build`                       | `/pwa` 라우트, PWA 자산 34개  |
-| 2026-12-01 | 브라우저 E2E    | Playwright 1.65.1 + Chrome, 1440×1000 | 통과                          |
-| 2026-12-01 | UI 회귀 E2E     | Playwright 1920×1080, 390×844         | 통과                          |
-| 2026-12-01 | PWA/SEO E2E     | Playwright + fetch                    | 통과                          |
-| 2026-12-01 | PWA guide E2E   | Playwright `/pwa` 3개 로케일          | 통과                          |
-| 2026-12-01 | 성능 E2E        | Playwright 드래그 80 step             | desktop 1720ms, mobile 1524ms |
-| 2026-12-01 | 오프라인 E2E    | Playwright `context.setOffline(true)` | PNG 스캔·PWA guide 렌더 성공  |
-| 2026-12-01 | 모바일 레이아웃 | Playwright 390×844                    | 가로 스크롤 없음              |
+| 날짜       | 검증            | 명령 또는 도구                        | 결과                                |
+| ---------- | --------------- | ------------------------------------- | ----------------------------------- |
+| 2026-12-01 | 단위 테스트     | `bun test`                            | 35 pass, 0 fail                     |
+| 2026-12-01 | 타입 검사       | `bun run typecheck`                   | 오류 없음                           |
+| 2026-12-01 | 린트            | `bun run lint`                        | 오류·경고 없음                      |
+| 2026-12-01 | 포맷            | `bun run format:check`                | 통과                                |
+| 2026-12-01 | 프로덕션 빌드   | `bun run build`                       | `/pwa` 라우트, PWA 자산 34개        |
+| 2026-12-01 | 브라우저 E2E    | Playwright 1.65.1 + Chrome, 1440×1000 | 통과                                |
+| 2026-12-01 | UI 회귀 E2E     | Playwright 1920×1080, 390×844         | 통과                                |
+| 2026-12-01 | PWA/SEO E2E     | Playwright + fetch                    | 통과                                |
+| 2026-12-01 | PWA guide E2E   | Playwright `/pwa` 3개 로케일          | 통과                                |
+| 2026-12-01 | 성능 E2E        | Playwright 드래그 80 step             | desktop 1720ms, mobile 1524ms       |
+| 2026-12-01 | 오프라인 E2E    | Playwright `context.setOffline(true)` | PNG 스캔·PWA guide 렌더 성공        |
+| 2026-12-01 | 모바일 레이아웃 | Playwright 390×844                    | 가로 스크롤 없음                    |
+| 2026-12-01 | 라이브 E2E      | Playwright `https://photo.hyns.dev`   | 오프라인 scan+guide, HEIC·저장 유지 |
 
 ### 브라우저 E2E 상세
 
@@ -65,6 +66,7 @@
 - 서비스 워커 install: static 34개, html 6개. non-ok body cancel·8초 timeout·6 concurrency로 404 연결 점유 문제를 해결했다.
 - 오프라인에서 `/pwa` h1과 스크린샷이 렌더링되고, 오프라인 홈 PNG 스캔이 유지된다.
 - Vercel `photo.hyns.dev`에서 `/`, `/ko`, `/ja`, `/pwa`, `/ko/pwa`, `/ja/pwa`, SW·manifest·sitemap·robots·OG·icons·analytics 스크립트 200.
+- 라이브 `test-pwa-seo-live`: 오프라인 홈 스캔·오프라인 PWA guide·오류 0. 라이브 `test-pwa-guide-live`: sitemap 6·install card 3·모바일 overflow 없음·desktop 1671ms·mobile 1513ms. 라이브 `test-flagship-live`: HEIC 609×838·저장 400×291 7.6KB·EN/KO/JA·외부 요청 0.
 
 ### 성능 참고
 
@@ -125,4 +127,4 @@ Bun 1.4.5, 개발 기기에서 2400×3200 입력(7.68MP)을 2241×2920 결과로
 - Vercel preview alias는 SSO protection으로 보호된다. `photo.hyns.dev` 커스텀 도메인은 공개되어 있다.
 - iPhone Safari 실기기에서 3× 루페 체감 성능은 아직 자동 측정하지 못했다. 두 캔버스·rAF 구조로 전체 이미지 재그리기를 제거했지만 실제 기기 확인이 필요하다.
 - PWA 설치 프롬프트와 홈 화면 아이콘 동작은 iOS·Android 브라우저 버전에 따라 다르다. 안내 페이지 문구와 실제 동작을 배포 후 확인해야 한다.
-- Vercel의 `immutable` 경로는 SW가 HTML 파싱과 변형 URL로 보강했지만, 라이브 오프라인 reload E2E를 배포 후 실행해야 한다.
+- Vercel의 `immutable` 경로는 SW가 HTML 파싱과 변형 URL로 보강했고, `photo.hyns.dev` 라이브 오프라인 reload E2E도 통과했다.

@@ -97,6 +97,7 @@
 - 오프라인에서 `/pwa`로 이동해 안내 페이지 h1과 모바일 스크린샷이 렌더링되는지 확인했다.
 - 로컬 서비스 워커 install 완료 후 static 캐시 34개, html 캐시 6개(`/`, `/ko`, `/ja`, `/pwa`, `/ko/pwa`, `/ja/pwa`)를 확인했다.
 - `test-pwa-guide.ts`가 `/pwa`, `/ko/pwa`, `/ja/pwa`, sitemap 6 URL, install card 3개, 모바일 가로 오버플로 없음, 언어 전환을 확인했다.
+- 라이브 `https://photo.hyns.dev`에서 `test-pwa-seo-live`로 오프라인 홈 PNG 스캔과 오프라인 `/pwa` 렌더를 확인했다. `test-pwa-guide-live`로 sitemap 6·install card 3·모바일 overflow 없음·desktop 1671ms·mobile 1513ms를 확인했고, `test-flagship-live`로 HEIC 스캔과 저장 옵션을 확인했다.
 - 콘솔·페이지 오류 0건.
 
 ## 남은 위험

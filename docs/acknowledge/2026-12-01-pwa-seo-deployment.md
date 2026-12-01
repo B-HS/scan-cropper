@@ -27,3 +27,4 @@
 - Vercel에서 `/`, `/ko`, `/ja`, `/pwa`, `/ko/pwa`, `/ja/pwa`, `/sw.js`, `/manifest.webmanifest`, sitemap·robots·OG·icons·스크린샷이 200으로 응답했다. CSP·HSTS·X-Frame-Options가 적용됐고 Analytics/Speed Insights 스크립트도 200이다.
 - `@vercel/otel` instrumentation은 `VERCEL=1`에서 등록된다. Observability Plus 유료 설정은 사용자가 필요할 때 켠다.
 - Search Console/Naver 인증, Vercel Observability Plus 설정, 실제 iPhone Safari 설치·성능 확인은 사용자가 처리한다.
+- 앱 배포 커밋은 `f698bac`, 프로덕션 배포는 `dpl_ERxpxqNvewezkPNHRm8vVSQgqBao`다. 문서 마무리 커밋은 뒤따른다.

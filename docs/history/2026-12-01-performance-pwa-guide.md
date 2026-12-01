@@ -36,7 +36,7 @@
 - `test-pwa-seo.ts`: 오프라인 홈 PNG 스캔 + 오프라인 `/pwa` 렌더, 콘솔·페이지 오류 0건.
 - `bun test` 35 pass, typecheck·lint·format:check 통과.
 - `bun run build`: PWA 자산 34개, `/pwa` 정적 라우트.
-- 라이브 `photo.hyns.dev`는 배포 후 재확인한다.
+- 라이브 `photo.hyns.dev`: 오프라인 홈 스캔·오프라인 PWA guide, sitemap 6, install card 3, desktop 1671ms, mobile 1513ms, HEIC·저장 회귀, 오류 0건.
 
 ## 관련 문서
 
@@ -47,5 +47,5 @@
 
 ## Git·배포
 
-- `dev`에 성능·PWA 안내 커밋을 만들고 `prod`로 fast-forward한 뒤 push한다.
-- `photo.hyns.dev` 프로덕션에 반영하고 라이브 오프라인 E2E를 확인한다.
+- `dev`에 성능·PWA 안내 커밋 `f698bac`을 만들고 `prod`로 fast-forward한 뒤 push했다.
+- `photo.hyns.dev` 프로덕션에 반영했고(배포 `dpl_ERxpxqNvewezkPNHRm8vVSQgqBao`), 라이브 PWA/SEO·guide·flagship E2E를 통과했다.

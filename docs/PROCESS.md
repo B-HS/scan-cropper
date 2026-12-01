@@ -142,7 +142,7 @@ Bun + Next.js 기반 문서 스캐너. 사진을 올리고 네 꼭짓점을 드�
 - [x] 디자인 정리 스크린샷·OG 이미지·PWA 스크린샷 재생성
 - [x] 타입·린트·포맷·단위 테스트·프로덕션 빌드·브라우저 E2E
 - [x] README·PROCESS·QA·memory·history·feedback·acknowledge 기록
-- [ ] `dev` 커밋·push, `prod` 브랜치 생성, Vercel 프로젝트 연결·배포
+- [x] `dev` 커밋·push, `prod` 브랜치 생성, Vercel 프로젝트 연결·배포
 
 ### 결정
 
@@ -195,7 +195,7 @@ Bun + Next.js 기반 문서 스캐너. 사진을 올리고 네 꼭짓점을 드�
 - [x] 파일 선택 accept·형식 라벨·오류 코드·EN/KO/JA 문구 확장
 - [x] 디코더 단위 테스트와 6개 신규 포맷 브라우저 E2E
 - [x] UI·PWA/SEO·flagship 회귀, 프로덕션 빌드, Vercel 배포 확인
-- [ ] 최종 dev 커밋·prod fast-forward·push
+- [x] 최종 dev 커밋·prod fast-forward·push
 
 ### 결정
 
@@ -220,13 +220,13 @@ Bun + Next.js 기반 문서 스캐너. 사진을 올리고 네 꼭짓점을 드�
 | 2026-12-01 | Vercel 확인   | `vercel curl` (protection bypass) | `/`, `/sw.js`, manifest, sitemap, analytics·speed script 200, 보안 헤더 |
 | 2026-12-01 | Vercel 배포   | `vercel --prod`                   | `scan-cropper` Ready, 프로덕션 URL `scan-cropper-zeta.vercel.app`       |
 
-- Vercel은 SSO protection이 `all_except_custom_domains`라 preview alias는 보호되고, 사용자가 연결할 `photo.hyns.dev` 커스텀 도메인은 공개된다.
+- Vercel은 SSO protection이 `all_except_custom_domains`라 preview alias는 보호되고, `photo.hyns.dev` 커스텀 도메인은 공개되어 있다.
 - 최종 에디터 스크린샷 `36-result.png`를 `docs/assets/photo-scanner-preview.png`로 교체했다.
 - 상세: `docs/memory/image-decoding.md`, `docs/memory/pwa-offline.md`, `docs/quality-assurance/scanframe.md`.
 
 ### Git
 
-- `dev`에 후속 커밋을 만들고 `prod`로 fast-forward한 뒤 두 브랜치를 push한다.
+- `dev`에 후속 커밋 `b1658c1`을 만들고 `prod`로 fast-forward한 뒤 두 브랜치를 push했다.
 - Vercel 프로젝트 `scan-cropper`는 `B-HS/scan-cropper`에 연결되어 있다.
 
 ## 모바일 성능·PWA 안내 페이지 (2026-12-01)
@@ -262,11 +262,12 @@ Bun + Next.js 기반 문서 스캐너. 사진을 올리고 네 꼭짓점을 드�
 | 2026-12-01 | 오프라인 guide | Playwright `setOffline`             | 오프라인 `/pwa` 렌더와 스크린샷 표시, 오프라인 홈 스캔 유지                   |
 | 2026-12-01 | 단위·정적 검사 | `bun test`, typecheck, lint, format | 35 pass, 오류 없음                                                            |
 | 2026-12-01 | 프로덕션 빌드  | `bun run build`                     | 성공, PWA 자산 34개, `/pwa` 정적 라우트                                       |
+| 2026-12-01 | 라이브 E2E     | Playwright `https://photo.hyns.dev` | 오프라인 scan+guide, HEIC·저장, desktop 1671ms, mobile 1513ms                 |
 
 - 실제 iPhone Safari의 체감 성능은 배포 후 사용자가 직접 확인해야 한다. 자동 E2E는 Chrome 모바일 뷰포트에서 두 캔버스·rAF·루페 렌더를 검증한다.
 - 자세한 내용: `docs/memory/mobile-performance.md`, `docs/memory/pwa-offline.md`, `docs/quality-assurance/scanframe.md`.
 
 ### Git·배포
 
-- `dev`에 성능·PWA 안내 커밋을 만들고 `prod`로 fast-forward한 뒤 push한다.
-- `photo.hyns.dev` 프로덕션 배포에 반영한다.
+- `dev`에 성능·PWA 안내 커밋 `f698bac`을 만들고 `prod`로 fast-forward한 뒤 push했다.
+- `photo.hyns.dev` 프로덕션 배포에 반영했고, 라이브 PWA/SEO·guide·flagship E2E도 통과했다. 최종 커밋 `f698bac`, 배포 `dpl_ERxpxqNvewezkPNHRm8vVSQgqBao`.

@@ -45,7 +45,8 @@ iPhone Safari에서 3× 루페를 쓰며 코너를 드래그하면 렉이 걸렸
 
 - Playwright 1440×1000: 배경 캔버스 폭 826px, 80-step 드래그 1720ms, 오류 0건.
 - Playwright 390×844: 80-step 드래그 1524ms, 드래그 중 루페 스크린샷 `61-mobile-loupe.png`, 오류 0건.
-- 기존 flagship E2E: HEIC 스캔·확대경·저장 옵션·다운로드 회귀 통과.
+- 라이브 `https://photo.hyns.dev`: desktop 1671ms, mobile 1513ms, 오류 0건.
+- 기존 flagship E2E: HEIC 스캔·확대경·저장 옵션·다운로드 회귀 통과. 라이브 flagship도 HEIC 609×838·400×291 7.6KB 다운로드를 확인했다.
 - 두 캔버스 구조와 오버레이만 다시 그리는 것은 DOM/캔버스 개수와 스크린샷으로 확인했다.
 
 ## 남은 위험
