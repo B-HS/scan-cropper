@@ -9,14 +9,6 @@ export const JPEG_QUALITY = 0.92
 export const SCAN_MODES = ['color', 'grayscale', 'bw'] as const
 export type ScanMode = (typeof SCAN_MODES)[number]
 
-export const SCAN_MODE_LABEL: Record<ScanMode, string> = {
-    color: '컬러',
-    grayscale: '그레이',
-    bw: '흑백',
-}
-
-export const SCAN_MODE_OPTIONS = SCAN_MODES.map((value) => ({ value, label: SCAN_MODE_LABEL[value] }))
-
 export const EXPORT_FORMATS = ['png', 'jpeg'] as const
 export type ExportFormat = (typeof EXPORT_FORMATS)[number]
 

@@ -4,22 +4,22 @@ import { Slot } from 'radix-ui'
 import { cn } from '@shared/lib/utils'
 
 const buttonVariants = cva(
-    'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent text-sm font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4',
+    'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[2px] border border-transparent text-[11px] font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-scan disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-3.5',
     {
         variants: {
             variant: {
-                default: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90',
-                outline: 'border-border bg-card hover:bg-muted',
-                secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
-                ghost: 'hover:bg-muted',
-                destructive: 'bg-destructive text-white hover:bg-destructive/90',
-                link: 'text-primary underline-offset-4 hover:underline',
+                default: 'bg-foreground text-background hover:bg-foreground/85',
+                outline: 'border-border bg-transparent text-foreground hover:border-foreground',
+                secondary: 'bg-muted text-foreground hover:bg-muted/70',
+                ghost: 'text-foreground hover:bg-muted',
+                destructive: 'bg-scan text-white hover:bg-scan/85',
+                link: 'text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground',
             },
             size: {
-                default: 'h-9 px-3.5',
-                sm: 'h-8 rounded-md px-3 text-xs',
-                lg: 'h-11 rounded-xl px-5',
-                icon: 'size-9',
+                default: 'h-8 px-3',
+                sm: 'h-7 px-2 text-[10px]',
+                lg: 'h-9 px-4',
+                icon: 'size-8',
             },
         },
         defaultVariants: {

@@ -1,4 +1,5 @@
 import type { IFD } from 'utif'
+import { ImageLoadError } from '@shared/lib/errors'
 import type { RgbaImage } from '@shared/types/image'
 
 const MAX_TIFF_PIXELS = 40_000_000
@@ -41,7 +42,7 @@ const loadUtif = async (): Promise<UtifApi> => {
         return loaded.default
     }
 
-    throw new Error('TIFF 디코더를 불러오지 못했습니다.')
+    throw new ImageLoadError('tiff-failed')
 }
 
 const pickLargestIfd = (ifds: IFD[]) =>
@@ -54,20 +55,20 @@ export const decodeTiff = async (file: File): Promise<RgbaImage> => {
         const ifds = UTIF.decode(buffer)
 
         if (ifds.length === 0) {
-            throw new Error('TIFF 이미지에 페이지가 없습니다.')
+            throw new ImageLoadError('tiff-failed')
         }
 
         const ifd = pickLargestIfd(ifds)
 
         if (ifd.width * ifd.height > MAX_TIFF_PIXELS) {
-            throw new Error('TIFF 이미지가 너무 큽니다.')
+            throw new ImageLoadError('tiff-failed')
         }
 
         UTIF.decodeImage(buffer, ifd)
         const rgba = UTIF.toRGBA8(ifd)
 
         if (ifd.width <= 0 || ifd.height <= 0 || rgba.length !== ifd.width * ifd.height * CHANNEL_COUNT) {
-            throw new Error('TIFF 픽셀 데이터를 읽을 수 없습니다.')
+            throw new ImageLoadError('tiff-failed')
         }
 
         return {
@@ -76,6 +77,6 @@ export const decodeTiff = async (file: File): Promise<RgbaImage> => {
             data: new Uint8ClampedArray(rgba),
         }
     } catch {
-        throw new Error('TIFF 이미지를 변환하지 못했습니다. JPG 또는 PNG로 변환해 주세요.')
+        throw new ImageLoadError('tiff-failed')
     }
 }

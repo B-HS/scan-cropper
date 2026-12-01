@@ -3,6 +3,7 @@
 import { useRef, useState, type DragEvent, type FC } from 'react'
 import { Loader2, Upload } from 'lucide-react'
 import { MAX_UPLOAD_MB } from '@shared/constants/scanner'
+import { useI18n } from '@shared/i18n/use-i18n'
 import { IMAGE_FORMATS_LABEL } from '@shared/lib/image-format'
 import { cn } from '@shared/lib/utils'
 import { Button } from '@shared/ui/button'
@@ -13,14 +14,8 @@ type PhotoDropzoneProps = {
     isLoading: boolean
 }
 
-const CORNER_CLASSES = [
-    'left-4 top-4 rounded-tl-lg border-l-2 border-t-2',
-    'right-4 top-4 rounded-tr-lg border-r-2 border-t-2',
-    'right-4 bottom-4 rounded-br-lg border-r-2 border-b-2',
-    'bottom-4 left-4 rounded-bl-lg border-b-2 border-l-2',
-]
-
 export const PhotoDropzone: FC<PhotoDropzoneProps> = ({ onFile, onPick, isLoading }) => {
+    const { t } = useI18n()
     const dragDepthRef = useRef(0)
     const [isDragging, setIsDragging] = useState(false)
 
@@ -78,36 +73,38 @@ export const PhotoDropzone: FC<PhotoDropzoneProps> = ({ onFile, onPick, isLoadin
             onDragOver={handleDragOver}
             onDrop={handleDrop}
             className={cn(
-                'relative overflow-hidden rounded-[28px] border border-dashed bg-card p-7 shadow-[0_30px_80px_-50px_rgba(28,25,23,0.5)] transition-colors sm:p-10',
-                isDragging ? 'border-scan bg-scan/[0.06]' : 'border-border',
+                'flex h-full min-h-[380px] flex-col justify-between bg-background p-4 transition-colors sm:p-6',
+                isDragging && 'bg-scan/[0.04]',
             )}>
-            {CORNER_CLASSES.map((corner) => (
-                <span
-                    key={corner}
-                    aria-hidden='true'
-                    className={cn('pointer-events-none absolute size-6 transition-colors', corner, isDragging ? 'border-scan/70' : 'border-scan/25')}
-                />
-            ))}
-            <div className='flex flex-col items-center text-center'>
-                <div className='relative grid size-20 place-items-center'>
-                    <span aria-hidden='true' className='absolute inset-2 rounded-full bg-scan/15 blur-2xl' />
-                    <span className='relative grid size-16 place-items-center rounded-2xl border border-scan/20 bg-card text-scan shadow-sm'>
-                        {isLoading ? <Loader2 className='size-6 animate-spin' /> : <Upload className='size-6' />}
-                    </span>
+            <div className='flex items-center justify-between text-[9px] font-medium tracking-[0.16em] text-muted-foreground uppercase'>
+                <span>{t('dropzone.eyebrow')}</span>
+                <span className='font-mono'>01</span>
+            </div>
+
+            <div className='flex flex-1 flex-col items-center justify-center py-10 text-center'>
+                <div className='relative grid size-24 place-items-center'>
+                    <span className='absolute left-0 top-0 size-5 border-l border-t border-scan/60' aria-hidden='true' />
+                    <span className='absolute right-0 top-0 size-5 border-r border-t border-scan/60' aria-hidden='true' />
+                    <span className='absolute bottom-0 right-0 size-5 border-r border-b border-scan/60' aria-hidden='true' />
+                    <span className='absolute bottom-0 left-0 size-5 border-b border-l border-scan/60' aria-hidden='true' />
+                    {isLoading ? <Loader2 className='size-7 animate-spin text-scan' /> : <Upload className='size-7 text-scan' />}
                 </div>
-                <p className='mt-6 text-lg font-semibold tracking-tight'>{isLoading ? '사진을 준비하는 중입니다' : '스캔할 사진을 올려 주세요'}</p>
-                <p className='mt-1.5 text-sm leading-6 text-muted-foreground'>
-                    {isLoading ? 'HEIC·TIFF는 변환에 잠시 걸릴 수 있습니다.' : '여기로 끌어다 놓거나 버튼을 눌러 선택하세요.'}
+
+                <p className='mt-7 max-w-[20ch] text-xl leading-tight font-medium tracking-tight sm:text-2xl'>
+                    {isLoading ? t('dropzone.preparingTitle') : t('dropzone.title')}
+                </p>
+                <p className='mt-2 max-w-[34ch] text-[11px] leading-5 text-muted-foreground'>
+                    {isLoading ? t('dropzone.preparingHint') : t('dropzone.subtitle')}
                 </p>
                 <Button className='mt-6' size='lg' onClick={onPick} disabled={isLoading}>
-                    {isLoading ? <Loader2 className='size-4 animate-spin' /> : <Upload className='size-4' />}
-                    {isLoading ? '사진 준비 중' : '사진 선택'}
+                    {isLoading ? <Loader2 className='size-3.5 animate-spin' /> : <Upload className='size-3.5' />}
+                    {isLoading ? t('dropzone.preparing') : t('dropzone.select')}
                 </Button>
-                <p className='mt-5 text-center text-[11px] leading-5 tracking-wide text-muted-foreground'>
-                    {IMAGE_FORMATS_LABEL}
-                    <span className='mx-1 text-muted-foreground/60'>·</span>
-                    <span className='whitespace-nowrap'>최대 {MAX_UPLOAD_MB}MB</span>
-                </p>
+            </div>
+
+            <div className='flex flex-wrap items-end justify-between gap-1 border-t border-border pt-2 text-[9px] leading-4 tracking-[0.06em] text-muted-foreground uppercase'>
+                <span>{IMAGE_FORMATS_LABEL}</span>
+                <span className='whitespace-nowrap font-mono'>{t('dropzone.maxSize', { size: MAX_UPLOAD_MB })}</span>
             </div>
         </div>
     )

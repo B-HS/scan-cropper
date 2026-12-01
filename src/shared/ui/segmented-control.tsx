@@ -6,10 +6,18 @@ type SegmentedControlProps<T extends string> = {
     onChange: (value: T) => void
     ariaLabel: string
     disabled?: boolean
+    className?: string
 }
 
-export const SegmentedControl = <T extends string>({ options, value, onChange, ariaLabel, disabled = false }: SegmentedControlProps<T>) => (
-    <div role='group' aria-label={ariaLabel} className='inline-flex items-center gap-0.5 rounded-lg border border-border/70 bg-muted/70 p-0.5'>
+export const SegmentedControl = <T extends string>({
+    options,
+    value,
+    onChange,
+    ariaLabel,
+    disabled = false,
+    className,
+}: SegmentedControlProps<T>) => (
+    <div role='group' aria-label={ariaLabel} className={cn('flex w-full overflow-hidden rounded-[2px] border border-border', className)}>
         {options.map((option) => (
             <button
                 key={option.value}
@@ -18,8 +26,8 @@ export const SegmentedControl = <T extends string>({ options, value, onChange, a
                 disabled={disabled}
                 onClick={() => onChange(option.value)}
                 className={cn(
-                    'rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors disabled:opacity-50',
-                    option.value === value ? 'bg-card text-foreground shadow-sm ring-1 ring-border/60' : 'hover:text-foreground',
+                    'h-7 min-w-0 flex-1 px-2 text-[10px] font-medium whitespace-nowrap transition-colors disabled:opacity-40',
+                    option.value === value ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                 )}>
                 {option.label}
             </button>

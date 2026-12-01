@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type FC, type KeyboardEvent, type PointerEvent } from 'react'
+import { useI18n } from '@shared/i18n/use-i18n'
 import type { Point } from '@shared/lib/geometry'
 import { clamp } from '@shared/lib/math'
 import { cn } from '@shared/lib/utils'
@@ -13,14 +14,19 @@ type CornerEditorProps = {
     onChange: (points: Point[]) => void
 }
 
-const HANDLE_RADIUS = 8
-const ACTIVE_HANDLE_RADIUS = 10
+const HANDLE_SIZE = 14
+const ACTIVE_HANDLE_SIZE = 16
 const HANDLE_HIT_RADIUS = 24
-const HANDLE_ACCENT = '#4f46e5'
-const HANDLE_FILL = '#ffffff'
-const DIM_COLOR = 'rgba(20, 17, 14, 0.62)'
-const LINE_WIDTH = 2
-const LINE_HALO_WIDTH = 4
+const HANDLE_ACCENT = '#e4572e'
+const DIM_COLOR = 'rgba(12, 10, 8, 0.58)'
+const LINE_WIDTH = 1.5
+const LINE_HALO_WIDTH = 3
+const LOUPE_MIN_SIZE = 88
+const LOUPE_MAX_SIZE = 144
+const LOUPE_WIDTH_RATIO = 0.34
+const LOUPE_OFFSET = 18
+const LOUPE_ZOOM = 3
+const LOUPE_BACKGROUND = '#0b0a08'
 const MAX_DEVICE_PIXEL_RATIO = 2
 const MAX_EDITOR_HEIGHT = 680
 const MAX_EDITOR_VIEWPORT_RATIO = 0.62
@@ -35,11 +41,13 @@ const KEY_DELTAS: Record<string, { x: number; y: number }> = {
 }
 
 export const CornerEditor: FC<CornerEditorProps> = ({ image, imageWidth, imageHeight, points, onChange }) => {
+    const { t } = useI18n()
     const wrapperRef = useRef<HTMLDivElement>(null)
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const dragIndexRef = useRef<number | null>(null)
     const [displaySize, setDisplaySize] = useState({ width: 0, height: 0 })
     const [activeIndex, setActiveIndex] = useState<number | null>(null)
+    const [isDragging, setIsDragging] = useState(false)
 
     const findHandle = (clientX: number, clientY: number) => {
         const canvas = canvasRef.current
@@ -83,6 +91,7 @@ export const CornerEditor: FC<CornerEditorProps> = ({ image, imageWidth, imageHe
         event.preventDefault()
         dragIndexRef.current = index
         setActiveIndex(index)
+        setIsDragging(true)
         canvas.focus({ preventScroll: true })
         canvas.setPointerCapture(event.pointerId)
     }
@@ -118,6 +127,7 @@ export const CornerEditor: FC<CornerEditorProps> = ({ image, imageWidth, imageHe
     const handlePointerEnd = (event: PointerEvent<HTMLCanvasElement>) => {
         const canvas = canvasRef.current
         dragIndexRef.current = null
+        setIsDragging(false)
 
         if (canvas) {
             if (canvas.hasPointerCapture(event.pointerId)) {
@@ -249,7 +259,7 @@ export const CornerEditor: FC<CornerEditorProps> = ({ image, imageWidth, imageHe
                 }
             })
             context.closePath()
-            context.lineJoin = 'round'
+            context.lineJoin = 'miter'
             context.strokeStyle = 'rgba(255, 255, 255, 0.9)'
             context.lineWidth = LINE_HALO_WIDTH
             context.stroke()
@@ -259,39 +269,91 @@ export const CornerEditor: FC<CornerEditorProps> = ({ image, imageWidth, imageHe
         }
 
         screenPoints.forEach((point, index) => {
-            const isActive = index === activeIndex
-            const radius = isActive ? ACTIVE_HANDLE_RADIUS : HANDLE_RADIUS
+            const size = index === activeIndex ? ACTIVE_HANDLE_SIZE : HANDLE_SIZE
 
-            context.save()
             context.beginPath()
-            context.arc(point.x, point.y, radius, 0, Math.PI * 2)
-            context.fillStyle = isActive ? HANDLE_ACCENT : HANDLE_FILL
-            context.shadowColor = 'rgba(0, 0, 0, 0.35)'
-            context.shadowBlur = 6
-            context.shadowOffsetY = 1
-            context.fill()
-            context.shadowColor = 'transparent'
-            context.shadowBlur = 0
-            context.shadowOffsetY = 0
-            context.lineWidth = 3
-            context.strokeStyle = isActive ? HANDLE_FILL : HANDLE_ACCENT
+            context.rect(point.x - size / 2, point.y - size / 2, size, size)
+            context.lineWidth = 2.5
+            context.strokeStyle = 'rgba(255, 255, 255, 0.9)'
             context.stroke()
-            context.restore()
+            context.lineWidth = 1.5
+            context.strokeStyle = HANDLE_ACCENT
+            context.stroke()
         })
-    }, [activeIndex, displaySize, image, imageHeight, imageWidth, points])
+
+        if (isDragging && activeIndex !== null) {
+            const screenPoint = screenPoints[activeIndex]
+            const imagePoint = points[activeIndex]
+
+            if (screenPoint && imagePoint) {
+                const loupeSize = clamp(displaySize.width * LOUPE_WIDTH_RATIO, LOUPE_MIN_SIZE, LOUPE_MAX_SIZE)
+                const sourceWidth = loupeSize / scaleX / LOUPE_ZOOM
+                const sourceHeight = loupeSize / scaleY / LOUPE_ZOOM
+                const sourceX = imagePoint.x - sourceWidth / 2
+                const sourceY = imagePoint.y - sourceHeight / 2
+                let loupeX = screenPoint.x + LOUPE_OFFSET
+                let loupeY = screenPoint.y - loupeSize - LOUPE_OFFSET
+
+                if (loupeX + loupeSize > displaySize.width) {
+                    loupeX = screenPoint.x - loupeSize - LOUPE_OFFSET
+                }
+
+                if (loupeY < 0) {
+                    loupeY = screenPoint.y + LOUPE_OFFSET
+                }
+
+                loupeX = clamp(loupeX, 0, displaySize.width - loupeSize)
+                loupeY = clamp(loupeY, 0, displaySize.height - loupeSize)
+
+                context.save()
+                context.fillStyle = LOUPE_BACKGROUND
+                context.fillRect(loupeX, loupeY, loupeSize, loupeSize)
+                context.beginPath()
+                context.rect(loupeX, loupeY, loupeSize, loupeSize)
+                context.clip()
+                context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, loupeX, loupeY, loupeSize, loupeSize)
+                context.restore()
+
+                context.strokeStyle = HANDLE_ACCENT
+                context.lineWidth = 1
+                context.strokeRect(loupeX + 0.5, loupeY + 0.5, loupeSize - 1, loupeSize - 1)
+
+                const centerX = loupeX + loupeSize / 2
+                const centerY = loupeY + loupeSize / 2
+                context.beginPath()
+                context.moveTo(centerX - 7, centerY)
+                context.lineTo(centerX - 2, centerY)
+                context.moveTo(centerX + 2, centerY)
+                context.lineTo(centerX + 7, centerY)
+                context.moveTo(centerX, centerY - 7)
+                context.lineTo(centerX, centerY - 2)
+                context.moveTo(centerX, centerY + 2)
+                context.lineTo(centerX, centerY + 7)
+                context.strokeStyle = 'rgba(255, 255, 255, 0.9)'
+                context.lineWidth = 1
+                context.stroke()
+
+                context.fillStyle = HANDLE_ACCENT
+                context.fillRect(centerX - 1, centerY - 1, 2, 2)
+                context.font = '9px ui-monospace, SFMono-Regular, monospace'
+                context.fillStyle = 'rgba(255, 255, 255, 0.85)'
+                context.fillText(`×${LOUPE_ZOOM}`, loupeX + 5, loupeY + 11)
+            }
+        }
+    }, [activeIndex, displaySize, image, imageHeight, imageWidth, isDragging, points])
 
     return (
-        <div className='relative rounded-2xl bg-[#14110f] p-2'>
+        <div className='relative flex w-full flex-1 items-center justify-center'>
             <div ref={wrapperRef} className='flex min-h-52 w-full items-center justify-center'>
                 {displaySize.width > 0 && (
                     <canvas
                         ref={canvasRef}
                         tabIndex={0}
                         role='application'
-                        aria-label='문서 꼭짓점 편집. 핸들을 드래그하거나 선택한 뒤 방향키로 미세 조정합니다.'
+                        aria-label={t('editor.canvasAria')}
                         className={cn(
-                            'cursor-crosshair touch-none rounded-lg outline-none select-none',
-                            'focus-visible:ring-2 focus-visible:ring-scan/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#14110f]',
+                            'cursor-crosshair touch-none outline-none select-none',
+                            'focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-scan',
                         )}
                         onPointerDown={handlePointerDown}
                         onPointerMove={handlePointerMove}

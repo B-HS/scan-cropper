@@ -1,3 +1,5 @@
+import { ImageLoadError } from '@shared/lib/errors'
+
 const HEIC_CONVERSION_QUALITY = 0.95
 
 export const convertHeicToJpeg = async (file: File) => {
@@ -11,11 +13,11 @@ export const convertHeicToJpeg = async (file: File) => {
         const blob = Array.isArray(converted) ? converted[0] : converted
 
         if (!blob) {
-            throw new Error('HEIC 이미지를 변환하지 못했습니다. JPG로 변환해 주세요.')
+            throw new ImageLoadError('heic-failed')
         }
 
         return blob
     } catch {
-        throw new Error('HEIC/HEIF 이미지를 변환하지 못했습니다. JPG로 변환해 주세요.')
+        throw new ImageLoadError('heic-failed')
     }
 }

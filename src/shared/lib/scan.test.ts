@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import type { Point } from './geometry'
+import { ScanError } from './errors'
 import { scanImage } from './scan'
 import type { RgbaImage } from '@shared/types/image'
 
@@ -82,7 +83,15 @@ describe('scanImage', () => {
             { x: 0, y: 1 },
         ]
 
-        expect(() => scanImage(image, points, 'color')).toThrow('선택 영역이 너무 작습니다')
+        try {
+            scanImage(image, points, 'color')
+            throw new Error('expected scanImage to throw')
+        } catch (error) {
+            expect(error).toBeInstanceOf(ScanError)
+            if (error instanceof ScanError) {
+                expect(error.code).toBe('too-small')
+            }
+        }
     })
 
     test('일직선으로 뭉개진 점들은 거부한다', () => {

@@ -29,7 +29,7 @@ export const orderPoints = (points: readonly Point[]): Quad => {
 
     const [first, second, third, fourth] = points
     if (!first || !second || !third || !fourth) {
-        throw new Error('네 개의 꼭짓점이 필요합니다.')
+        throw new Error('four-points-required')
     }
 
     const sortedByX = [first, second, third, fourth].sort((a, b) => a.x - b.x || a.y - b.y)
@@ -38,13 +38,13 @@ export const orderPoints = (points: readonly Point[]): Quad => {
     const [topLeft, bottomLeft] = leftMost
 
     if (!topLeft || !bottomLeft) {
-        throw new Error('네 개의 꼭짓점이 필요합니다.')
+        throw new Error('four-points-required')
     }
 
     const [bottomRight, topRight] = rightMost.sort((a, b) => distance(topLeft, b) - distance(topLeft, a))
 
     if (!bottomRight || !topRight) {
-        throw new Error('네 개의 꼭짓점이 필요합니다.')
+        throw new Error('four-points-required')
     }
 
     return [topLeft, topRight, bottomRight, bottomLeft]
@@ -75,7 +75,7 @@ export const solveHomography = (source: Quad, destination: Quad): Matrix3 => {
         const target = destination[index]
 
         if (!point || !target) {
-            throw new Error('네 개의 꼭짓점이 필요합니다.')
+            throw new Error('four-points-required')
         }
 
         const firstRow = index * 2
@@ -111,7 +111,7 @@ export const solveHomography = (source: Quad, destination: Quad): Matrix3 => {
         }
 
         if (pivotValue < PIVOT_EPSILON) {
-            throw new Error('꼭짓점이 일직선이거나 겹쳐서 변환할 수 없습니다.')
+            throw new Error('singular-homography')
         }
 
         if (pivotRow !== column) {

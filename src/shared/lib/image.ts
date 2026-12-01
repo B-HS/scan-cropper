@@ -1,8 +1,9 @@
 import type { ExportFormat } from '@shared/constants/scanner'
-import { JPEG_QUALITY, MAX_IMAGE_EDGE, MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from '@shared/constants/scanner'
+import { JPEG_QUALITY, MAX_IMAGE_EDGE, MAX_UPLOAD_BYTES } from '@shared/constants/scanner'
 import { convertHeicToJpeg } from '@shared/lib/decode-heic'
 import { decodeTiff } from '@shared/lib/decode-tiff'
-import { detectImageFormat, IMAGE_FORMATS_LABEL, isSupportedImageFormat } from '@shared/lib/image-format'
+import { ImageLoadError } from '@shared/lib/errors'
+import { detectImageFormat, isSupportedImageFormat } from '@shared/lib/image-format'
 import type { LoadedImage, RgbaImage } from '@shared/types/image'
 
 const URL_REVOKE_DELAY_MS = 1000
@@ -15,7 +16,7 @@ const createLoadedImage = (
     draw: (context: CanvasRenderingContext2D, width: number, height: number) => void,
 ): LoadedImage => {
     if (sourceWidth <= 0 || sourceHeight <= 0) {
-        throw new Error('이미지 크기를 읽을 수 없습니다.')
+        throw new ImageLoadError('empty-image')
     }
 
     const longestEdge = Math.max(sourceWidth, sourceHeight)
@@ -29,7 +30,7 @@ const createLoadedImage = (
     const context = canvas.getContext('2d', { willReadFrequently: true })
 
     if (!context) {
-        throw new Error('이미지를 준비할 수 없습니다.')
+        throw new ImageLoadError('canvas-unavailable')
     }
 
     context.imageSmoothingEnabled = true
@@ -79,7 +80,7 @@ const createLoadedImageFromRgba = (image: RgbaImage, fileName: string) =>
         const fullContext = fullCanvas.getContext('2d')
 
         if (!fullContext) {
-            throw new Error('이미지를 준비할 수 없습니다.')
+            throw new ImageLoadError('canvas-unavailable')
         }
 
         fullContext.putImageData(new ImageData(image.data, image.width, image.height), 0, 0)
@@ -90,11 +91,11 @@ export const loadImageFile = async (file: File): Promise<LoadedImage> => {
     const format = detectImageFormat(file)
 
     if (!isSupportedImageFormat(format)) {
-        throw new Error(`지원하지 않는 이미지 형식입니다. ${IMAGE_FORMATS_LABEL} 파일을 사용해 주세요.`)
+        throw new ImageLoadError('unsupported-format')
     }
 
     if (file.size > MAX_UPLOAD_BYTES) {
-        throw new Error(`이미지가 너무 큽니다. ${MAX_UPLOAD_MB}MB 이하 파일을 사용해 주세요.`)
+        throw new ImageLoadError('too-large')
     }
 
     const nativeImage = await decodeWithImageElementOrNull(file)
@@ -107,11 +108,11 @@ export const loadImageFile = async (file: File): Promise<LoadedImage> => {
         const converted = await convertHeicToJpeg(file)
         const convertedImage = await decodeWithImageElementOrNull(converted)
 
-        if (convertedImage) {
-            return createLoadedImageFromElement(convertedImage, file.name)
+        if (!convertedImage) {
+            throw new ImageLoadError('heic-failed')
         }
 
-        throw new Error('HEIC/HEIF 이미지를 변환하지 못했습니다. JPG로 변환해 주세요.')
+        return createLoadedImageFromElement(convertedImage, file.name)
     }
 
     if (format === 'tiff') {
@@ -119,14 +120,14 @@ export const loadImageFile = async (file: File): Promise<LoadedImage> => {
         return createLoadedImageFromRgba(decoded, file.name)
     }
 
-    throw new Error(`이 브라우저에서 이미지를 열 수 없습니다. ${IMAGE_FORMATS_LABEL} 파일을 사용해 주세요.`)
+    throw new ImageLoadError('unreadable')
 }
 
 export const readCanvasImage = (canvas: HTMLCanvasElement): RgbaImage => {
     const context = canvas.getContext('2d', { willReadFrequently: true })
 
     if (!context) {
-        throw new Error('이미지를 읽을 수 없습니다.')
+        throw new Error('canvas-read-failed')
     }
 
     const imageData = context.getImageData(0, 0, canvas.width, canvas.height)
@@ -142,7 +143,7 @@ export const imageToCanvas = (image: RgbaImage) => {
     const context = canvas.getContext('2d')
 
     if (!context) {
-        throw new Error('이미지를 만들 수 없습니다.')
+        throw new Error('canvas-create-failed')
     }
 
     const imageData = new ImageData(image.data, image.width, image.height)
@@ -159,7 +160,7 @@ const withWhiteBackground = (canvas: HTMLCanvasElement) => {
     const context = target.getContext('2d')
 
     if (!context) {
-        throw new Error('이미지를 변환할 수 없습니다.')
+        throw new Error('canvas-context-failed')
     }
 
     context.fillStyle = WHITE
@@ -169,7 +170,7 @@ const withWhiteBackground = (canvas: HTMLCanvasElement) => {
     return target
 }
 
-export const canvasToBlob = async (canvas: HTMLCanvasElement, format: ExportFormat) => {
+export const canvasToBlob = async (canvas: HTMLCanvasElement, format: ExportFormat, quality = JPEG_QUALITY) => {
     const source = format === 'jpeg' ? withWhiteBackground(canvas) : canvas
     const mimeType = format === 'jpeg' ? 'image/jpeg' : 'image/png'
 
@@ -181,23 +182,31 @@ export const canvasToBlob = async (canvas: HTMLCanvasElement, format: ExportForm
                     return
                 }
 
-                reject(new Error('이미지를 변환하지 못했습니다.'))
+                reject(new Error('blob-create-failed'))
             },
             mimeType,
-            JPEG_QUALITY,
+            quality,
         )
     })
 }
 
-export const buildExportFileName = (fileName: string, format: ExportFormat) => {
-    const baseName = fileName
+export const buildDefaultExportBase = (fileName: string) => {
+    const base = fileName
         .replace(/\.[^./\\]+$/, '')
+        .trim()
+        .slice(0, 72)
+
+    return `${base || 'scan'}-scan`
+}
+
+export const buildExportFileName = (baseName: string, format: ExportFormat) => {
+    const sanitized = baseName
         .replace(/[\\/:*?"<>|]/g, '-')
         .trim()
         .slice(0, 80)
     const extension = format === 'jpeg' ? 'jpg' : 'png'
 
-    return `${baseName || 'scan'}-scan.${extension}`
+    return `${sanitized || 'scan'}.${extension}`
 }
 
 export const downloadBlob = (blob: Blob, fileName: string) => {
